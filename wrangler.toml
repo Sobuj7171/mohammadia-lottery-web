@@ -5,8 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "mohammadia-lottery-db-2026"
-database_id = "0e2e309f-d4a9-449f-807c-ea723c2fddfd"
+database_id = "5c3c7721-5a2b-4ad6-a8ff-3bc499cca106"
 
 [triggers]
-# UTC 17:31 - 17:59 = Asia/Dhaka (BDT +6) রাত 11:31 - 11:59
 crons = ["31,46 17 * * *"]
