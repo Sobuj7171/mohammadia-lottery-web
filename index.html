@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Mohammadia Digital — Admin & SR Lottery Portal (Cloudflare)</title>
+<title>Mohammadia Digital — SR Due, Sales & Lottery Portal</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -15,9 +15,9 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
 <div id="loginGate" class="fixed inset-0 bg-gradient-to-br from-[#132633] via-[#1F3A4D] to-[#2C526B] z-50 flex items-center justify-center p-4">
 <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
 <div class="text-center border-b pb-3">
-  <span class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">SYMPHONY • বিজয় ধামাকা ২০২৬</span>
-  <h2 class="text-xl font-extrabold text-[#1F3A4D] mt-1">মোহাম্মাদীয়া ডিজিটাল</h2>
-  <p class="text-xs text-slate-500">Admin &amp; SR লটারি পোর্টাল (Cloudflare Edition)</p>
+  <span class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">মোহাম্মাদীয়া ডিজিটাল • বিজয় ধামাকা ২০২৬</span>
+  <h2 class="text-xl font-extrabold text-[#1F3A4D] mt-1">SR Due, সেল ও লটারি পোর্টাল</h2>
+  <p class="text-xs text-slate-500">Admin, Mamun, Chandan &amp; SR লাইভ ড্যাশবোর্ড</p>
 </div>
 <div class="grid grid-cols-2 gap-2" id="gateUserGrid"></div>
 <form onsubmit="handleGateLogin(event)" class="space-y-3 pt-2 border-t">
@@ -30,7 +30,7 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
     <input type="password" id="gatePin" placeholder="PIN লিখুন" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
   </div>
   <button type="submit" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2.5 rounded-lg text-sm shadow">
-    🔐 Login to Portal
+    Login to Portal
   </button>
 </form>
 </div>
@@ -41,30 +41,90 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
 <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
   <div>
     <div class="flex items-center gap-2">
-      <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-xs px-2 py-0.5 rounded">SYMPHONY</span>
-      <h1 id="headerTitle" class="text-lg sm:text-xl font-bold">মোহাম্মাদীয়া ডিজিটাল — লটারি ও অফার পোর্টাল</h1>
+      <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-xs px-2 py-0.5 rounded">মোহাম্মাদীয়া ডিজিটাল</span>
+      <h1 id="headerTitle" class="text-lg sm:text-xl font-bold">SR Due, সেল ও লটারি পোর্টাল</h1>
     </div>
-    <p class="text-xs text-slate-300 mt-0.5">Cloudflare Workers + D1 ব্যাকআপ • রাত ১১:৩১–১১:৫৯ অটো লটারি সক্রিয়</p>
+    <p class="text-xs text-slate-300 mt-0.5">Cloudflare Workers + D1 লাইভ ডাটা • রাত ১১:৩১–১১:৫৯ অটো লটারি সক্রিয়</p>
   </div>
   <div class="flex flex-wrap items-center gap-2">
     <span id="syncBadge" class="text-xs bg-emerald-600 px-2.5 py-1 rounded-full font-semibold">● Ready</span>
-    <button onclick="openRetailerLotteryPage()" class="text-xs bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-lg font-bold">🌐 Retailer Page</button>
-    <button onclick="copyRetailerLotteryLink()" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg font-bold">🔗 Copy Link</button>
-    <button onclick="logoutToGate()" class="text-xs bg-amber-400 text-[#1F3A4D] px-3 py-1.5 rounded-lg font-extrabold">🚪 <span id="currentUserBadge">USER</span></button>
+    <button onclick="openRetailerLotteryPage()" class="text-xs bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-lg font-bold">Retailer Page</button>
+    <button onclick="copyRetailerLotteryLink()" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg font-bold">Copy Link</button>
+    <button onclick="logoutToGate()" class="text-xs bg-amber-400 text-[#1F3A4D] px-3 py-1.5 rounded-lg font-extrabold"><span id="currentUserBadge">USER</span> (Logout)</button>
   </div>
 </div>
 </header>
 
-<main class="max-w-7xl mx-auto px-4 pt-4 space-y-4">
+<main class="max-w-7xl mx-auto px-4 pt-4 space-y-5">
+<!-- SUMMARY CARDS -->
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <div class="text-xs font-bold text-slate-500">মোট বকেয়া / Due (৳)</div>
+    <div id="totalDueSummary" class="text-2xl font-extrabold text-rose-700 mt-1">৳0</div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <div class="text-xs font-bold text-slate-500">মোট Approved Sold</div>
+    <div id="totalSoldSummary" class="text-2xl font-extrabold text-[#1F3A4D] mt-1">0 Pcs</div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <div class="text-xs font-bold text-slate-500">Due = ৳0 রিটেইলার</div>
+    <div id="zeroDueCountSummary" class="text-2xl font-extrabold text-emerald-700 mt-1">0 দোকান</div>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <div class="text-xs font-bold text-slate-500">Eligible (≥5 Pcs)</div>
+    <div id="lotEligibleSummary" class="text-2xl font-extrabold text-blue-800 mt-1">0 দোকান</div>
+  </div>
+</section>
+
+<!-- SR CUSTOMER / RETAILER DUE & SALES SECTION -->
+<section class="bg-white rounded-xl border border-blue-200 shadow-sm p-4 space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+    <div>
+      <h2 class="text-base font-extrabold text-[#1F3A4D]">SR Customer / Retailer Due ও সেল ম্যানেজমেন্ট</h2>
+      <p class="text-xs text-slate-500">SR অনুযায়ী দোকান, Approved Sold, Target এবং Due (বকেয়া) দেখুন ও সরাসরি আপডেট করুন (৩১ Dec লটারিতে Due = ৳0 বাধ্যতামূলক)</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="srDueFilter" onchange="renderSrDueTable()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white">
+        <option value="ALL">সব SR</option>
+        <option value="MILON">MILON</option>
+        <option value="CHANDAN">CHANDAN</option>
+        <option value="MAMUN">MAMUN</option>
+        <option value="HABIB">HABIB</option>
+        <option value="RANA">RANA</option>
+        <option value="RUHUL">RUHUL</option>
+      </select>
+      <input type="text" id="srDueSearch" oninput="renderSrDueTable()" placeholder="দোকান বা বাজার খুঁজুন..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
+      <button type="button" onclick="openAddRetailerModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">+ Add / Update Retailer</button>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs border-collapse">
+      <thead>
+        <tr class="bg-[#1F3A4D] text-white">
+          <th class="p-2 text-left">SR</th>
+          <th class="p-2 text-left">Retailer &amp; Market</th>
+          <th class="p-2 text-right">Target</th>
+          <th class="p-2 text-right">Approved Sold</th>
+          <th class="p-2 text-right">Due Amount (৳)</th>
+          <th class="p-2 text-center">31 Dec Due Status</th>
+          <th class="p-2 text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody id="srDueTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ADMIN LOTTERY CONTROLS -->
 <section id="adminLotteryControls" class="hidden bg-white rounded-xl border border-amber-300 shadow-sm p-4 space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
     <div>
-      <h2 class="text-base font-extrabold text-[#1F3A4D]">👑 Admin লটারি কন্ট্রোল ও গিফট ম্যানেজমেন্ট</h2>
+      <h2 class="text-base font-extrabold text-[#1F3A4D]">Admin লটারি কন্ট্রোল ও গিফট ম্যানেজমেন্ট</h2>
       <p class="text-xs text-slate-500">রেগুলার: ≥5 Pcs (মাসে ১ বার) • ৩১ Dec: ২৫/৪৫/৯০/১৮০ পিস স্ল্যাবে Due = ৳0 থাকা ৪ জন বিজয়ী</p>
     </div>
     <div class="flex flex-wrap gap-2">
-      <button type="button" onclick="openDec31GiftUploadModal()" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">🖼️ 31 Dec গিফট ছবি (25/45/90/180)</button>
-      <button type="button" onclick="openAddRetailerModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">+ Add / Update Retailer</button>
+      <button type="button" onclick="openDec31GiftUploadModal()" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">31 Dec গিফট ছবি (25/45/90/180)</button>
     </div>
   </div>
 
@@ -106,21 +166,21 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
       <input type="hidden" id="lotGiftPhotoInput" />
     </div>
     <div class="flex items-end">
-      <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2 rounded-lg shadow">🎲 Auto Draw (1)</button>
+      <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2 rounded-lg shadow">Auto Draw (1)</button>
     </div>
     <div class="flex items-end">
-      <button type="button" onclick="openLotteryEditModal(-1)" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-2 rounded-lg shadow">✍️ Manual Pick</button>
+      <button type="button" onclick="openLotteryEditModal(-1)" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-2 rounded-lg shadow">Manual Pick</button>
     </div>
     <div class="flex items-end">
-      <button type="button" onclick="drawDec31ExclusiveFourWinners()" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 rounded-lg shadow">👑 31 Dec 4-Tier</button>
+      <button type="button" onclick="drawDec31ExclusiveFourWinners()" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 rounded-lg shadow">31 Dec 4-Tier</button>
     </div>
   </div>
 </section>
 
+<!-- WINNERS TABLE -->
 <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
   <div class="flex items-center justify-between">
-    <h2 class="text-base font-extrabold text-[#1F3A4D]">🏆 ঘোষিত লটারি বিজয়ী ও ডেলিভারি তালিকা</h2>
-    <span id="lotEligibleSummary" class="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full">Eligible (≥5 Pcs): 0</span>
+    <h2 class="text-base font-extrabold text-[#1F3A4D]">ঘোষিত লটারি বিজয়ী ও ডেলিভারি তালিকা</h2>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-xs border-collapse">
@@ -142,22 +202,55 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
 </main>
 </div>
 
+<!-- EDIT DUE & SALES MODAL -->
+<div id="dueEditModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+<div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+<div class="flex justify-between items-center border-b pb-2">
+  <h3 class="font-bold text-base text-[#1F3A4D]">রিটেইলার Due ও সেল আপডেট করুন</h3>
+  <button onclick="document.getElementById('dueEditModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+</div>
+<form onsubmit="handleSaveDueEdit(event)" class="space-y-3 text-xs">
+  <input type="hidden" id="editDueLookupKey" />
+  <div id="editDueRetailerInfo" class="bg-slate-50 border rounded-xl p-3 font-bold text-[#1F3A4D]"></div>
+  <div class="grid grid-cols-2 gap-2">
+    <div>
+      <label class="block font-bold mb-1">Approved Sold (Pcs)</label>
+      <input type="number" id="editDueSold" min="0" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
+    </div>
+    <div>
+      <label class="block font-bold mb-1">Due Amount (৳)</label>
+      <input type="number" id="editDueAmount" min="0" step="0.01" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right text-rose-700" />
+    </div>
+  </div>
+  <div class="flex justify-between items-center pt-2">
+    <button type="button" onclick="document.getElementById('editDueAmount').value = 0" class="px-3 py-2 bg-emerald-100 text-emerald-900 rounded-lg font-bold">Due = ৳0 করুন</button>
+    <div class="flex gap-2">
+      <button type="button" onclick="document.getElementById('dueEditModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+      <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">Save Due</button>
+    </div>
+  </div>
+</form>
+</div>
+</div>
+
+<!-- LIVE SPINNER MODAL -->
 <div id="lotterySpinnerModal" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
 <div class="bg-gradient-to-br from-[#1F3A4D] via-teal-900 to-emerald-950 text-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-amber-400 shadow-2xl">
-<div class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-3 py-1 rounded-full">🎰 LIVE LOTTERY DRAW</div>
+<div class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-3 py-1 rounded-full">LIVE LOTTERY DRAW</div>
 <h3 id="spinnerTitle" class="text-lg font-extrabold text-amber-300">বিজয়ী নির্বাচন চলছে...</h3>
 <div class="bg-white/10 border border-white/20 rounded-2xl py-6 px-4 space-y-1">
   <div id="spinnerShopName" class="text-2xl font-extrabold text-white">---</div>
   <div id="spinnerShopMeta" class="text-xs text-emerald-200 font-semibold">---</div>
 </div>
-<div id="spinnerGiftText" class="text-xs text-amber-100 font-bold">🎁 ---</div>
+<div id="spinnerGiftText" class="text-xs text-amber-100 font-bold">---</div>
 </div>
 </div>
 
+<!-- 31 DEC 4-SLAB GIFT UPLOAD MODAL -->
 <div id="dec31GiftModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
 <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
 <div class="flex justify-between items-center border-b pb-2">
-  <h3 class="font-bold text-base text-[#1F3A4D]">👑 ৩১ ডিসেম্বর এক্সক্লুসিভ গিফট ও ছবি (স্ল্যাব অনুযায়ী)</h3>
+  <h3 class="font-bold text-base text-[#1F3A4D]">৩১ ডিসেম্বর এক্সক্লুসিভ গিফট ও ছবি (স্ল্যাব অনুযায়ী)</h3>
   <button onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
 </div>
 <form onsubmit="handleSaveDec31Gifts(event)" class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
@@ -191,16 +284,17 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
   </div>
   <div class="flex justify-end gap-2 pt-2">
     <button type="button" onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-    <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save &amp; Publish</button>
+    <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">Save &amp; Publish</button>
   </div>
 </form>
 </div>
 </div>
 
+<!-- SR DELIVERY PHOTO MODAL -->
 <div id="srDeliveryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
 <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
 <div class="flex justify-between items-center border-b pb-2">
-  <h3 class="font-bold text-base text-[#1F3A4D]">📦 গিফট ডেলিভারি ও রিটেইলার ছবি আপলোড</h3>
+  <h3 class="font-bold text-base text-[#1F3A4D]">গিফট ডেলিভারি ও রিটেইলার ছবি আপলোড</h3>
   <button onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
 </div>
 <form onsubmit="handleConfirmGiftDelivery(event)" class="space-y-3 text-xs">
@@ -214,16 +308,17 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
   </div>
   <div class="flex justify-end gap-2 pt-2">
     <button type="button" onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-    <button type="submit" class="px-4 py-2 bg-emerald-700 text-white rounded-lg font-bold">✅ Mark Delivered</button>
+    <button type="submit" class="px-4 py-2 bg-emerald-700 text-white rounded-lg font-bold">Mark Delivered</button>
   </div>
 </form>
 </div>
 </div>
 
+<!-- MANUAL LOTTERY MODAL -->
 <div id="lotteryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
 <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
 <div class="flex justify-between items-center border-b pb-2">
-  <h3 class="font-bold text-base text-[#1F3A4D]">🎰 লটারি বিজয়ী নির্বাচন / এডিট</h3>
+  <h3 class="font-bold text-base text-[#1F3A4D]">লটারি বিজয়ী নির্বাচন / এডিট</h3>
   <button onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
 </div>
 <form onsubmit="handleSaveLotteryEdit(event)" class="space-y-2.5 text-xs">
@@ -267,12 +362,13 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
   </div>
   <div class="flex justify-end gap-2 pt-2">
     <button type="button" onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-    <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Winner</button>
+    <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">Save Winner</button>
   </div>
 </form>
 </div>
 </div>
 
+<!-- ADD RETAILER MODAL -->
 <div id="retailerModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
 <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
 <div class="flex justify-between items-center border-b pb-2">
@@ -301,9 +397,15 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
     <label class="block font-bold mb-1">Retailer Name *</label>
     <input type="text" id="retName" required class="w-full border rounded-lg px-2.5 py-2 font-bold" />
   </div>
-  <div>
-    <label class="block font-bold mb-1">Market *</label>
-    <input type="text" id="retMarket" required class="w-full border rounded-lg px-2.5 py-2" />
+  <div class="grid grid-cols-2 gap-2">
+    <div>
+      <label class="block font-bold mb-1">Market *</label>
+      <input type="text" id="retMarket" required class="w-full border rounded-lg px-2.5 py-2" />
+    </div>
+    <div>
+      <label class="block font-bold mb-1">Target (Pcs)</label>
+      <input type="number" id="retTarget" min="0" value="30" class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
+    </div>
   </div>
   <div class="grid grid-cols-2 gap-2">
     <div>
@@ -312,7 +414,7 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
     </div>
     <div>
       <label class="block font-bold mb-1">Due Amount (৳) *</label>
-      <input type="number" id="retDue" min="0" value="0" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
+      <input type="number" id="retDue" min="0" step="0.01" value="0" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
     </div>
   </div>
   <div>
@@ -323,7 +425,7 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
   </div>
   <div class="flex justify-end gap-2 pt-2">
     <button type="button" onclick="document.getElementById('retailerModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-    <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Retailer</button>
+    <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">Save Retailer</button>
   </div>
 </form>
 </div>
@@ -333,13 +435,15 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; c
 const API_BASE_URL = 'https://mohammadia-lottery-api.nuruzzaman7171.workers.dev';
 
 const DEFAULT_USERS = {
-'ADMIN':    { role: 'ADMIN', dsr: 'ALL',   pin: '1234', label: 'Main Admin' },
-'MAMUN':    { role: 'ADMIN', dsr: 'ALL',   pin: '5555', label: 'Mamun (Admin)' },
-'CHANDAN':  { role: 'ADMIN', dsr: 'ALL',   pin: '6666', label: 'Chandan (Admin)' },
-'SR-MILON': { role: 'SR',    dsr: 'MILON', pin: '1111', label: 'MILON (SR)' },
-'SR-HABIB': { role: 'SR',    dsr: 'HABIB', pin: '2222', label: 'HABIB (SR)' },
-'SR-RANA':  { role: 'SR',    dsr: 'RANA',  pin: '3333', label: 'RANA (SR)' },
-'SR-RUHUL': { role: 'SR',    dsr: 'RUHUL', pin: '4444', label: 'RUHUL (SR)' }
+'ADMIN':    { role: 'ADMIN', dsr: 'ALL',     pin: '1234', label: 'Main Admin' },
+'MAMUN':    { role: 'ADMIN', dsr: 'ALL',     pin: '5555', label: 'Mamun (Admin)' },
+'CHANDAN':  { role: 'ADMIN', dsr: 'ALL',     pin: '6666', label: 'Chandan (Admin)' },
+'SR-MILON': { role: 'SR',    dsr: 'MILON',   pin: '1111', label: 'MILON (SR)' },
+'SR-CHANDAN':{ role: 'SR',   dsr: 'CHANDAN', pin: '1212', label: 'CHANDAN (SR)' },
+'SR-MAMUN': { role: 'SR',    dsr: 'MAMUN',   pin: '1313', label: 'MAMUN (SR)' },
+'SR-HABIB': { role: 'SR',    dsr: 'HABIB',   pin: '2222', label: 'HABIB (SR)' },
+'SR-RANA':  { role: 'SR',    dsr: 'RANA',    pin: '3333', label: 'RANA (SR)' },
+'SR-RUHUL': { role: 'SR',    dsr: 'RUHUL',   pin: '4444', label: 'RUHUL (SR)' }
 };
 
 let currentUser = localStorage.getItem('md_cf_user') || null;
@@ -387,7 +491,7 @@ localStorage.setItem('md_cf_user', uid);
 document.getElementById('loginGate').classList.add('hidden');
 document.getElementById('mainPortal').classList.remove('hidden');
 applyRoleUI();
-renderLotteryUI();
+renderAllUI();
 } else {
 alert('ভুল User ID বা PIN!');
 }
@@ -405,6 +509,14 @@ function getUserObj() { return DEFAULT_USERS[currentUser] || { role: 'SR', dsr: 
 function applyRoleUI() {
 document.getElementById('currentUserBadge').textContent = currentUser;
 document.getElementById('adminLotteryControls').classList.toggle('hidden', !isAdmin());
+const u = getUserObj();
+const srFilter = document.getElementById('srDueFilter');
+if (!isAdmin() && u.dsr && srFilter) {
+srFilter.value = u.dsr;
+srFilter.disabled = true;
+} else if (srFilter) {
+srFilter.disabled = false;
+}
 }
 
 function handleImageUpload(fileInput, targetInputId, previewImgId) {
@@ -456,7 +568,116 @@ document.getElementById('syncBadge').textContent = '● Cloudflare Live';
 } catch (e) {
 document.getElementById('syncBadge').textContent = '● Offline / Check API';
 }
+renderAllUI();
+}
+
+function renderAllUI() {
+renderSummaryAndDueTable();
 renderLotteryUI();
+}
+
+function getScopedRetailers() {
+const admin = isAdmin();
+const u = getUserObj();
+return retailers.filter(r => admin || !u.dsr || u.dsr === 'ALL' || String(r.dsr || '').toUpperCase() === String(u.dsr).toUpperCase());
+}
+
+function renderSummaryAndDueTable() {
+const scoped = getScopedRetailers();
+const totalDue = scoped.reduce((sum, r) => sum + (Number(r.due_amount) || 0), 0);
+const totalSold = scoped.reduce((sum, r) => sum + (Number(r.approved_sold) || 0), 0);
+const zeroDueCount = scoped.filter(r => (Number(r.due_amount) || 0) <= 0).length;
+const eligCount = scoped.filter(r => (Number(r.approved_sold) || 0) >= 5).length;
+
+document.getElementById('totalDueSummary').textContent = `৳${totalDue.toLocaleString('en-US')}`;
+document.getElementById('totalSoldSummary').textContent = `${totalSold} Pcs`;
+document.getElementById('zeroDueCountSummary').textContent = `${zeroDueCount} দোকান`;
+document.getElementById('lotEligibleSummary').textContent = `${eligCount} দোকান`;
+
+renderSrDueTable();
+}
+
+function renderSrDueTable() {
+const srVal = (document.getElementById('srDueFilter')?.value || 'ALL').toUpperCase();
+const q = (document.getElementById('srDueSearch')?.value || '').trim().toLowerCase();
+const rows = getScopedRetailers().filter(r => {
+const matchSr = srVal === 'ALL' || String(r.dsr || '').toUpperCase() === srVal;
+const matchQ = !q || `${r.name} ${r.market} ${r.retailer_id} ${r.dsr}`.toLowerCase().includes(q);
+return matchSr && matchQ;
+});
+
+const tbody = document.getElementById('srDueTableBody');
+if (!tbody) return;
+if (!rows.length) {
+tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">কোনো রিটেইলার বা Due ডাটা পাওয়া যায়নি</td></tr>';
+return;
+}
+
+tbody.innerHTML = rows.map(r => {
+const due = Number(r.due_amount) || 0;
+const sold = Number(r.approved_sold) || 0;
+const target = Number(r.target) || 0;
+const isZeroDue = due <= 0;
+return `
+  <tr class="border-b hover:bg-slate-50">
+    <td class="p-2 font-extrabold text-[#1F3A4D]">${r.dsr || '-'}</td>
+    <td class="p-2">
+      <div class="font-bold text-slate-900">${r.name}</div>
+      <div class="text-[11px] text-slate-500">${r.market || '-'} • ${r.retailer_id || ''}</div>
+    </td>
+    <td class="p-2 text-right font-semibold">${target}</td>
+    <td class="p-2 text-right font-bold text-blue-900">${sold} Pcs</td>
+    <td class="p-2 text-right font-extrabold ${isZeroDue ? 'text-emerald-700' : 'text-rose-700'}">৳${due.toLocaleString('en-US')}</td>
+    <td class="p-2 text-center">
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isZeroDue ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+        ${isZeroDue ? 'Eligible (৳0)' : 'Due Pending'}
+      </span>
+    </td>
+    <td class="p-2 text-center">
+      <button type="button" onclick="openDueEditModal('${r.lookup_key.replace(/'/g, "\\'")}')" class="bg-[#1F3A4D] hover:bg-[#152836] text-white px-2.5 py-1 rounded font-bold">
+        Edit Due / Sold
+      </button>
+    </td>
+  </tr>
+`;
+}).join('');
+}
+
+function openDueEditModal(lookupKey) {
+const r = retailers.find(x => x.lookup_key === lookupKey);
+if (!r) return;
+document.getElementById('editDueLookupKey').value = r.lookup_key;
+document.getElementById('editDueRetailerInfo').textContent = `${r.name} (${r.dsr}) — ${r.market || ''}`;
+document.getElementById('editDueSold').value = Number(r.approved_sold) || 0;
+document.getElementById('editDueAmount').value = Number(r.due_amount) || 0;
+document.getElementById('dueEditModal').classList.remove('hidden');
+}
+
+async function handleSaveDueEdit(ev) {
+ev.preventDefault();
+const key = document.getElementById('editDueLookupKey').value;
+const r = retailers.find(x => x.lookup_key === key);
+if (!r) return;
+const updated = {
+lookup_key: r.lookup_key,
+retailer_id: r.retailer_id || '',
+dsr: r.dsr || '',
+name: r.name || '',
+market: r.market || '',
+owner: r.owner || '',
+bkash: r.bkash || '',
+target: Number(r.target) || 0,
+approved_sold: Number(document.getElementById('editDueSold').value) || 0,
+due_amount: Number(document.getElementById('editDueAmount').value) || 0,
+photo_url: r.photo_url || ''
+};
+await fetch(`${API_BASE_URL}/api/lottery/retailer/update`, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ retailer: updated })
+});
+document.getElementById('dueEditModal').classList.add('hidden');
+await syncFromCloudflare();
 }
 
 function getAutoGiftForDate(targetDateStr) {
@@ -523,18 +744,16 @@ onChangeLotDrawDate();
 function renderLotteryUI() {
 const admin = isAdmin();
 const u = getUserObj();
-const elig = retailers.filter(r => (Number(r.approved_sold) || 0) >= 5);
-document.getElementById('lotEligibleSummary').textContent = `Eligible (≥5 Pcs): ${elig.length} দোকান`;
 
 if (admin) {
 const sel = document.getElementById('lotPrizeSelect');
 const auto = getAutoGiftForDate(document.getElementById('lotDrawDate').value);
-sel.innerHTML = [`<option value="__AUTO__">⚡ Auto (${auto ? auto.name : 'Default'})</option>`]
+sel.innerHTML = [`<option value="__AUTO__">Auto (${auto ? auto.name : 'Default'})</option>`]
   .concat(giftItems.map(g => `<option value="${g.name}">${g.name} (Qty: ${g.qty})</option>`)).join('');
 
 document.getElementById('lotteryGiftItemsList').innerHTML = giftItems.map((g, i) => `
   <span class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-300 px-2.5 py-1 rounded-full font-bold">
-    <span>🎁 ${g.name} (${g.qty})</span>
+    <span>${g.name} (${g.qty})</span>
     <button type="button" onclick="removeLotteryGiftItem(${i})" class="text-rose-600 font-extrabold">✕</button>
   </span>
 `).join('') || '<span class="text-slate-400">এখনো গিফট আইটেম যোগ করা হয়নি।</span>';
@@ -553,7 +772,7 @@ return `
     <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${w.status}</span></td>
     <td class="p-2 text-center space-x-1">
       ${admin ? `<button onclick="openLotteryEditModal(${idx})" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
-      ${canDeliv ? `<button onclick="openSrDeliveryModal(${idx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">📸 Deliver</button>` : '-'}
+      ${canDeliv ? `<button onclick="openSrDeliveryModal(${idx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">Deliver</button>` : '-'}
     </td>
   </tr>
 `;
@@ -564,13 +783,13 @@ function runLotterySpinAnimation(titleText, giftText, candidates, onComplete) {
 const modal = document.getElementById('lotterySpinnerModal');
 if (!candidates.length) return onComplete();
 document.getElementById('spinnerTitle').textContent = titleText;
-document.getElementById('spinnerGiftText').textContent = `🎁 গিফট: ${giftText}`;
+document.getElementById('spinnerGiftText').textContent = `গিফট: ${giftText}`;
 modal.classList.remove('hidden');
 let ticks = 0;
 const timer = setInterval(() => {
 const s = candidates[Math.floor(Math.random() * candidates.length)];
 document.getElementById('spinnerShopName').textContent = s.name;
-document.getElementById('spinnerShopMeta').textContent = `SR: ${s.dsr} • ${s.market} • ${s.approved_sold} Pcs`;
+document.getElementById('spinnerShopMeta').textContent = `SR: ${s.dsr} • ${s.market} • ${s.approved_sold} Pcs • Due: ৳${s.due_amount || 0}`;
 if (++ticks >= 24) {
   clearInterval(timer);
   setTimeout(() => { modal.classList.add('hidden'); onComplete(); }, 600);
@@ -600,7 +819,7 @@ const prize = document.getElementById('lotPrizeInput').value.trim() || 'ডি�
 const giftPhoto = document.getElementById('lotGiftPhotoInput').value.trim();
 const picked = pool[Math.floor(Math.random() * pool.length)];
 
-runLotterySpinAnimation(`🎰 রেগুলার লটারি (${drawDate})`, prize, pool, async () => {
+runLotterySpinAnimation(`রেগুলার লটারি (${drawDate})`, prize, pool, async () => {
 await saveWinnerToCloudflare({
   id: drawDate,
   draw_date: drawDate,
@@ -615,7 +834,7 @@ await saveWinnerToCloudflare({
   status: 'Selected',
   updated_by: currentUser
 });
-alert(`🎉 বিজয়ী: ${picked.name} (${picked.dsr})`);
+alert(`বিজয়ী: ${picked.name} (${picked.dsr})`);
 });
 }
 
@@ -630,7 +849,7 @@ const tiers = [
 const pickedSet = new Set(winners.filter(w => w.date === '2026-12-31').map(w => w.lookupKey));
 const candidates = retailers.filter(r => (Number(r.approved_sold) || 0) >= 25 && (Number(r.due_amount) || 0) <= 0);
 
-runLotterySpinAnimation('👑 ৩১ ডিসেম্বর এক্সক্লুসিভ ৪-টিয়ার লটারি (Due=৳0)', '১৮০ / ৯০ / ৪৫ / ২৫ পিস স্ল্যাব গিফট', candidates, async () => {
+runLotterySpinAnimation('৩১ ডিসেম্বর এক্সক্লুসিভ ৪-টিয়ার লটারি (Due=৳0)', '১৮০ / ৯০ / ৪৫ / ২৫ পিস স্ল্যাব গিফট', candidates, async () => {
 const lines = [];
 for (const t of tiers) {
   const g = dec31Gifts[String(t.minQty)] || { name: `${t.minQty} পিস এক্সক্লুসিভ গিফট`, photo: '' };
@@ -653,12 +872,12 @@ for (const t of tiers) {
       status: 'Selected',
       updated_by: currentUser
     });
-    lines.push(`✅ ${t.label}: ${win.name} (${win.dsr}) → ${g.name}`);
+    lines.push(`${t.label}: ${win.name} (${win.dsr}) -> ${g.name}`);
   } else {
-    lines.push(`⚠️ ${t.label}: যোগ্য রিটেইলার নেই (Due ৳0 শর্তে)`);
+    lines.push(`${t.label}: যোগ্য রিটেইলার নেই (Due ৳0 শর্তে)`);
   }
 }
-alert('👑 ৩১ ডিসেম্বর ফলাফল:\n\n' + lines.join('\n'));
+alert('৩১ ডিসেম্বর ফলাফল:\n\n' + lines.join('\n'));
 });
 }
 
@@ -685,7 +904,7 @@ headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({ dec31Gifts, updated_by: currentUser })
 });
 document.getElementById('dec31GiftModal').classList.add('hidden');
-alert('✅ ৩১ ডিসেম্বরের ৪টি স্ল্যাবের গিফট ও ছবি সেভ হয়েছে!');
+alert('৩১ ডিসেম্বরের ৪টি স্ল্যাবের গিফট ও ছবি সেভ হয়েছে!');
 }
 
 function openSrDeliveryModal(idx) {
@@ -785,6 +1004,7 @@ retailer_id: id,
 dsr,
 name,
 market,
+target: Number(document.getElementById('retTarget').value) || 0,
 approved_sold: Number(document.getElementById('retSold').value) || 0,
 due_amount: Number(document.getElementById('retDue').value) || 0,
 photo_url: document.getElementById('retPhoto').value.trim()
