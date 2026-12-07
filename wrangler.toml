@@ -1,6 +1,7 @@
 ﻿name = "mohammadia-lottery-api"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+pages_build_output_dir = "."
 
 [[d1_databases]]
 binding = "DB"
