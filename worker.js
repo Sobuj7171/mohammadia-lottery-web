@@ -11,10 +11,74 @@ if (request.method === 'OPTIONS') {
   return new Response(null, { headers: corsHeaders });
 }
 
+await env.DB.prepare(`
+  CREATE TABLE IF NOT EXISTS srs (
+    code TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    phone TEXT,
+    area TEXT,
+    active INTEGER DEFAULT 1
+  )
+`).run();
+
+const existingCount = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM srs').first();
+if (!existingCount || Number(existingCount.cnt) === 0) {
+  const defaults = ['MILON', 'CHANDAN', 'MAMUN', 'HABIB', 'RANA', 'RUHUL'];
+  const batch = defaults.map(code =>
+    env.DB.prepare('INSERT OR IGNORE INTO srs (code, name, phone, area, active) VALUES (?, ?, "", "", 1)').bind(code, code)
+  );
+  await env.DB.batch(batch);
+}
+
+if (url.pathname === '/api/lottery/srs' && request.method === 'GET') {
+  const res = await env.DB.prepare('SELECT * FROM srs ORDER BY code ASC').all();
+  return Response.json({ srs: res.results || [] }, { headers: corsHeaders });
+}
+
+if (url.pathname === '/api/lottery/srs' && request.method === 'POST') {
+  const body = await request.json();
+  const list = Array.isArray(body.srs) ? body.srs : (body.sr ? [body.sr] : []);
+  const stmt = env.DB.prepare(`
+    INSERT INTO srs (code, name, phone, area, active)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(code) DO UPDATE SET
+      name = COALESCE(NULLIF(excluded.name, ''), srs.name),
+      phone = COALESCE(NULLIF(excluded.phone, ''), srs.phone),
+      area = COALESCE(NULLIF(excluded.area, ''), srs.area),
+      active = excluded.active
+  `);
+  const batch = list
+    .map(s => String(s.code || s.name || '').trim().toUpperCase())
+    .filter(Boolean)
+    .map((code, idx) => {
+      const item = list[idx] || {};
+      return stmt.bind(
+        code,
+        String(item.name || code).trim(),
+        String(item.phone || '').trim(),
+        String(item.area || '').trim(),
+        item.active === 0 ? 0 : 1
+      );
+    });
+  if (batch.length) await env.DB.batch(batch);
+  const updated = await env.DB.prepare('SELECT * FROM srs ORDER BY code ASC').all();
+  return Response.json({ success: true, srs: updated.results || [] }, { headers: corsHeaders });
+}
+
+if (url.pathname === '/api/lottery/srs' && request.method === 'DELETE') {
+  const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+  if (code) {
+    await env.DB.prepare('DELETE FROM srs WHERE code = ?').bind(code).run();
+  }
+  const updated = await env.DB.prepare('SELECT * FROM srs ORDER BY code ASC').all();
+  return Response.json({ success: true, srs: updated.results || [] }, { headers: corsHeaders });
+}
+
 if (url.pathname === '/api/lottery/public' && request.method === 'GET') {
   const retailersRes = await env.DB.prepare('SELECT * FROM retailers ORDER BY dsr ASC, name ASC').all();
   const giftsRes = await env.DB.prepare('SELECT * FROM lottery_gifts').all();
   const winnersRes = await env.DB.prepare('SELECT * FROM lottery_winners ORDER BY draw_date DESC').all();
+  const srsRes = await env.DB.prepare('SELECT * FROM srs ORDER BY code ASC').all();
 
   const dec31Gifts = {
     '180': { slab: '180', label: '৪র্থ স্ল্যাব (১৮০ পিস)', name: '১৮০ পিস এক্সক্লুসিভ মেগা গিফট', photo: '' },
@@ -35,6 +99,7 @@ if (url.pathname === '/api/lottery/public' && request.method === 'GET') {
 
   return Response.json({
     retailers: retailersRes.results || [],
+    srs: srsRes.results || [],
     giftItems: (giftsRes.results || []).filter(g => !String(g.id || '').startsWith('DEC31-')),
     dec31Gifts,
     winners: winnersRes.results || []
