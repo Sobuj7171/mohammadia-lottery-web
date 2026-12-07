@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Mohammadia Digital — Admin & SR Lottery Portal (Cloudflare)</title>
+<title>Mohammadia Digital â€” Admin & SR Lottery Portal (Cloudflare)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -16,9 +16,9 @@
 <div id="loginGate" class="fixed inset-0 bg-gradient-to-br from-[#132633] via-[#1F3A4D] to-[#2C526B] z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
     <div class="text-center border-b pb-3">
-      <span class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">SYMPHONY • বিজয় ধামাকা ২০২৬</span>
-      <h2 class="text-xl font-extrabold text-[#1F3A4D] mt-1">মোহাম্মাদীয়া ডিজিটাল</h2>
-      <p class="text-xs text-slate-500">Admin &amp; SR লটারি পোর্টাল (Cloudflare Edition)</p>
+      <span class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">SYMPHONY â€¢ à¦¬à¦¿à¦œà§Ÿ à¦§à¦¾à¦®à¦¾à¦•à¦¾ à§¨à§¦à§¨à§¬</span>
+      <h2 class="text-xl font-extrabold text-[#1F3A4D] mt-1">à¦®à§‹à¦¹à¦¾à¦®à§à¦®à¦¾à¦¦à§€à§Ÿà¦¾ à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦²</h2>
+      <p class="text-xs text-slate-500">Admin &amp; SR à¦²à¦Ÿà¦¾à¦°à¦¿ à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦² (Cloudflare Edition)</p>
     </div>
     <div class="grid grid-cols-2 gap-2" id="gateUserGrid"></div>
     <form onsubmit="handleGateLogin(event)" class="space-y-3 pt-2 border-t">
@@ -28,10 +28,10 @@
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">PIN Code</label>
-        <input type="password" id="gatePin" placeholder="PIN লিখুন" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
+        <input type="password" id="gatePin" placeholder="PIN à¦²à¦¿à¦–à§à¦¨" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
       </div>
       <button type="submit" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2.5 rounded-lg text-sm shadow">
-        🔐 Login to Portal
+        ðŸ” Login to Portal
       </button>
     </form>
   </div>
@@ -44,15 +44,15 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-xs px-2 py-0.5 rounded">SYMPHONY</span>
-          <h1 id="headerTitle" class="text-lg sm:text-xl font-bold">মোহাম্মাদীয়া ডিজিটাল — লটারি ও অফার পোর্টাল</h1>
+          <h1 id="headerTitle" class="text-lg sm:text-xl font-bold">à¦®à§‹à¦¹à¦¾à¦®à§à¦®à¦¾à¦¦à§€à§Ÿà¦¾ à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² â€” à¦²à¦Ÿà¦¾à¦°à¦¿ à¦“ à¦…à¦«à¦¾à¦° à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦²</h1>
         </div>
-        <p class="text-xs text-slate-300 mt-0.5">Cloudflare Workers + D1 ব্যাকআপ • রাত ১১:৩১–১১:৫৯ অটো লটারি সক্রিয়</p>
+        <p class="text-xs text-slate-300 mt-0.5">Cloudflare Workers + D1 à¦¬à§à¦¯à¦¾à¦•à¦†à¦ª â€¢ à¦°à¦¾à¦¤ à§§à§§:à§©à§§â€“à§§à§§:à§«à§¯ à¦…à¦Ÿà§‹ à¦²à¦Ÿà¦¾à¦°à¦¿ à¦¸à¦•à§à¦°à¦¿à§Ÿ</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <span id="syncBadge" class="text-xs bg-emerald-600 px-2.5 py-1 rounded-full font-semibold">● Ready</span>
-        <button onclick="openRetailerLotteryPage()" class="text-xs bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-lg font-bold">🌐 Retailer Page</button>
-        <button onclick="copyRetailerLotteryLink()" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg font-bold">🔗 Copy Link</button>
-        <button onclick="logoutToGate()" class="text-xs bg-amber-400 text-[#1F3A4D] px-3 py-1.5 rounded-lg font-extrabold">🚪 <span id="currentUserBadge">USER</span></button>
+        <span id="syncBadge" class="text-xs bg-emerald-600 px-2.5 py-1 rounded-full font-semibold">â— Ready</span>
+        <button onclick="openRetailerLotteryPage()" class="text-xs bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-lg font-bold">ðŸŒ Retailer Page</button>
+        <button onclick="copyRetailerLotteryLink()" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg font-bold">ðŸ”— Copy Link</button>
+        <button onclick="logoutToGate()" class="text-xs bg-amber-400 text-[#1F3A4D] px-3 py-1.5 rounded-lg font-extrabold">ðŸšª <span id="currentUserBadge">USER</span></button>
       </div>
     </div>
   </header>
@@ -62,11 +62,11 @@
     <section id="adminLotteryControls" class="hidden bg-white rounded-xl border border-amber-300 shadow-sm p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
         <div>
-          <h2 class="text-base font-extrabold text-[#1F3A4D]">👑 Admin লটারি কন্ট্রোল ও গিফট ম্যানেজমেন্ট</h2>
-          <p class="text-xs text-slate-500">রেগুলার: ≥5 Pcs (মাসে ১ বার) • ৩১ Dec: ২৫/৪৫/৯০/১৮০ পিস স্ল্যাবে Due = ৳0 থাকা ৪ জন বিজয়ী</p>
+          <h2 class="text-base font-extrabold text-[#1F3A4D]">ðŸ‘‘ Admin à¦²à¦Ÿà¦¾à¦°à¦¿ à¦•à¦¨à§à¦Ÿà§à¦°à§‹à¦² à¦“ à¦—à¦¿à¦«à¦Ÿ à¦®à§à¦¯à¦¾à¦¨à§‡à¦œà¦®à§‡à¦¨à§à¦Ÿ</h2>
+          <p class="text-xs text-slate-500">à¦°à§‡à¦—à§à¦²à¦¾à¦°: â‰¥5 Pcs (à¦®à¦¾à¦¸à§‡ à§§ à¦¬à¦¾à¦°) â€¢ à§©à§§ Dec: à§¨à§«/à§ªà§«/à§¯à§¦/à§§à§®à§¦ à¦ªà¦¿à¦¸ à¦¸à§à¦²à§à¦¯à¦¾à¦¬à§‡ Due = à§³0 à¦¥à¦¾à¦•à¦¾ à§ª à¦œà¦¨ à¦¬à¦¿à¦œà§Ÿà§€</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="openDec31GiftUploadModal()" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">🖼️ 31 Dec গিফট ছবি (25/45/90/180)</button>
+          <button type="button" onclick="openDec31GiftUploadModal()" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">ðŸ–¼ï¸ 31 Dec à¦—à¦¿à¦«à¦Ÿ à¦›à¦¬à¦¿ (25/45/90/180)</button>
           <button type="button" onclick="openAddRetailerModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">+ Add / Update Retailer</button>
         </div>
       </div>
@@ -75,16 +75,16 @@
       <form onsubmit="handleAddLotteryGiftItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs bg-amber-50/70 p-3 rounded-xl border border-amber-200">
         <div>
           <label class="block font-bold mb-1">Regular Gift Name *</label>
-          <input type="text" id="newGiftName" placeholder="যেমন: রাইস কুকার / ৫L তেল" required class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+          <input type="text" id="newGiftName" placeholder="à¦¯à§‡à¦®à¦¨: à¦°à¦¾à¦‡à¦¸ à¦•à§à¦•à¦¾à¦° / à§«L à¦¤à§‡à¦²" required class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
         </div>
         <div>
-          <label class="block font-bold mb-1">Qty (কয়টি গিফট) *</label>
+          <label class="block font-bold mb-1">Qty (à¦•à§Ÿà¦Ÿà¦¿ à¦—à¦¿à¦«à¦Ÿ) *</label>
           <input type="number" id="newGiftQty" min="1" value="5" required class="w-full border rounded-lg px-2.5 py-1.5 font-bold text-right bg-white" />
         </div>
         <div>
           <label class="block font-bold mb-1">Gift Photo (Upload / URL)</label>
           <input type="file" accept="image/*" onchange="handleImageUpload(this, 'newGiftPhoto', 'newGiftPrev')" class="w-full text-[11px] mb-0.5" />
-          <input type="text" id="newGiftPhoto" placeholder="https://... অথবা আপলোড" class="w-full border rounded-lg px-2 py-1 bg-white" />
+          <input type="text" id="newGiftPhoto" placeholder="https://... à¦…à¦¥à¦¬à¦¾ à¦†à¦ªà¦²à§‹à¦¡" class="w-full border rounded-lg px-2 py-1 bg-white" />
           <img id="newGiftPrev" class="hidden w-10 h-10 rounded object-cover border mt-1" alt="Preview" />
         </div>
         <div class="flex items-end">
@@ -107,17 +107,17 @@
         <div>
           <label class="block font-bold mb-1">Gift / Prize</label>
           <select id="lotPrizeSelect" onchange="onSelectLotPrizeDropdown()" class="w-full border rounded-lg px-2 py-1.5 font-bold mb-1"></select>
-          <input type="text" id="lotPrizeInput" value="ডিসেম্বর ধামাকা লটারি গিফট" class="w-full border rounded-lg px-2 py-1" />
+          <input type="text" id="lotPrizeInput" value="à¦¡à¦¿à¦¸à§‡à¦®à§à¦¬à¦° à¦§à¦¾à¦®à¦¾à¦•à¦¾ à¦²à¦Ÿà¦¾à¦°à¦¿ à¦—à¦¿à¦«à¦Ÿ" class="w-full border rounded-lg px-2 py-1" />
           <input type="hidden" id="lotGiftPhotoInput" />
         </div>
         <div class="flex items-end">
-          <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2 rounded-lg shadow">🎲 Auto Draw (1)</button>
+          <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2 rounded-lg shadow">ðŸŽ² Auto Draw (1)</button>
         </div>
         <div class="flex items-end">
-          <button type="button" onclick="openLotteryEditModal(-1)" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-2 rounded-lg shadow">✍️ Manual Pick</button>
+          <button type="button" onclick="openLotteryEditModal(-1)" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-2 rounded-lg shadow">âœï¸ Manual Pick</button>
         </div>
         <div class="flex items-end">
-          <button type="button" onclick="drawDec31ExclusiveFourWinners()" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 rounded-lg shadow">👑 31 Dec 4-Tier</button>
+          <button type="button" onclick="drawDec31ExclusiveFourWinners()" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 rounded-lg shadow">ðŸ‘‘ 31 Dec 4-Tier</button>
         </div>
       </div>
     </section>
@@ -125,8 +125,8 @@
     <!-- WINNERS TABLE -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-extrabold text-[#1F3A4D]">🏆 ঘোষিত লটারি বিজয়ী ও ডেলিভারি তালিকা</h2>
-        <span id="lotEligibleSummary" class="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full">Eligible (≥5 Pcs): 0</span>
+        <h2 class="text-base font-extrabold text-[#1F3A4D]">ðŸ† à¦˜à§‹à¦·à¦¿à¦¤ à¦²à¦Ÿà¦¾à¦°à¦¿ à¦¬à¦¿à¦œà§Ÿà§€ à¦“ à¦¡à§‡à¦²à¦¿à¦­à¦¾à¦°à¦¿ à¦¤à¦¾à¦²à¦¿à¦•à¦¾</h2>
+        <span id="lotEligibleSummary" class="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full">Eligible (â‰¥5 Pcs): 0</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
@@ -151,13 +151,13 @@
 <!-- LIVE SPINNER MODAL -->
 <div id="lotterySpinnerModal" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
   <div class="bg-gradient-to-br from-[#1F3A4D] via-teal-900 to-emerald-950 text-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-amber-400 shadow-2xl">
-    <div class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-3 py-1 rounded-full">🎰 LIVE LOTTERY DRAW</div>
-    <h3 id="spinnerTitle" class="text-lg font-extrabold text-amber-300">বিজয়ী নির্বাচন চলছে...</h3>
+    <div class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-3 py-1 rounded-full">ðŸŽ° LIVE LOTTERY DRAW</div>
+    <h3 id="spinnerTitle" class="text-lg font-extrabold text-amber-300">à¦¬à¦¿à¦œà§Ÿà§€ à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨ à¦šà¦²à¦›à§‡...</h3>
     <div class="bg-white/10 border border-white/20 rounded-2xl py-6 px-4 space-y-1">
       <div id="spinnerShopName" class="text-2xl font-extrabold text-white">---</div>
       <div id="spinnerShopMeta" class="text-xs text-emerald-200 font-semibold">---</div>
     </div>
-    <div id="spinnerGiftText" class="text-xs text-amber-100 font-bold">🎁 ---</div>
+    <div id="spinnerGiftText" class="text-xs text-amber-100 font-bold">ðŸŽ ---</div>
   </div>
 </div>
 
@@ -165,41 +165,41 @@
 <div id="dec31GiftModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">👑 ৩১ ডিসেম্বর এক্সক্লুসিভ গিফট ও ছবি (স্ল্যাব অনুযায়ী)</h3>
-      <button onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#1F3A4D]">ðŸ‘‘ à§©à§§ à¦¡à¦¿à¦¸à§‡à¦®à§à¦¬à¦° à¦à¦•à§à¦¸à¦•à§à¦²à§à¦¸à¦¿à¦­ à¦—à¦¿à¦«à¦Ÿ à¦“ à¦›à¦¬à¦¿ (à¦¸à§à¦²à§à¦¯à¦¾à¦¬ à¦…à¦¨à§à¦¯à¦¾à§Ÿà§€)</h3>
+      <button onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="text-slate-400 font-bold">âœ•</button>
     </div>
     <form onsubmit="handleSaveDec31Gifts(event)" class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
       <div class="border rounded-xl p-2.5 bg-amber-50/50 space-y-1.5">
-        <label class="font-extrabold text-[#1F3A4D] block">৪র্থ স্ল্যাব (১৮০ পিস) — ১ জন বিজয়ী</label>
+        <label class="font-extrabold text-[#1F3A4D] block">à§ªà¦°à§à¦¥ à¦¸à§à¦²à§à¦¯à¦¾à¦¬ (à§§à§®à§¦ à¦ªà¦¿à¦¸) â€” à§§ à¦œà¦¨ à¦¬à¦¿à¦œà§Ÿà§€</label>
         <input type="text" id="dec31Name180" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo180', 'dec31Prev180')" class="w-full text-[11px]" />
-        <input type="text" id="dec31Photo180" placeholder="https://... অথবা ছবি আপলোড" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <input type="text" id="dec31Photo180" placeholder="https://... à¦…à¦¥à¦¬à¦¾ à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="dec31Prev180" class="hidden w-16 h-16 rounded-lg object-cover border" alt="180" />
       </div>
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-extrabold text-[#1F3A4D] block">৩য় স্ল্যাব (৯০ পিস) — ১ জন বিজয়ী</label>
+        <label class="font-extrabold text-[#1F3A4D] block">à§©à§Ÿ à¦¸à§à¦²à§à¦¯à¦¾à¦¬ (à§¯à§¦ à¦ªà¦¿à¦¸) â€” à§§ à¦œà¦¨ à¦¬à¦¿à¦œà§Ÿà§€</label>
         <input type="text" id="dec31Name90" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo90', 'dec31Prev90')" class="w-full text-[11px]" />
-        <input type="text" id="dec31Photo90" placeholder="https://... অথবা ছবি আপলোড" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <input type="text" id="dec31Photo90" placeholder="https://... à¦…à¦¥à¦¬à¦¾ à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="dec31Prev90" class="hidden w-16 h-16 rounded-lg object-cover border" alt="90" />
       </div>
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-extrabold text-[#1F3A4D] block">২য় স্ল্যাব (৪৫ পিস) — ১ জন বিজয়ী</label>
+        <label class="font-extrabold text-[#1F3A4D] block">à§¨à§Ÿ à¦¸à§à¦²à§à¦¯à¦¾à¦¬ (à§ªà§« à¦ªà¦¿à¦¸) â€” à§§ à¦œà¦¨ à¦¬à¦¿à¦œà§Ÿà§€</label>
         <input type="text" id="dec31Name45" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo45', 'dec31Prev45')" class="w-full text-[11px]" />
-        <input type="text" id="dec31Photo45" placeholder="https://... অথবা ছবি আপলোড" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <input type="text" id="dec31Photo45" placeholder="https://... à¦…à¦¥à¦¬à¦¾ à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="dec31Prev45" class="hidden w-16 h-16 rounded-lg object-cover border" alt="45" />
       </div>
       <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
-        <label class="font-extrabold text-[#1F3A4D] block">১ম স্ল্যাব (২৫ পিস) — ১ জন বিজয়ী</label>
+        <label class="font-extrabold text-[#1F3A4D] block">à§§à¦® à¦¸à§à¦²à§à¦¯à¦¾à¦¬ (à§¨à§« à¦ªà¦¿à¦¸) â€” à§§ à¦œà¦¨ à¦¬à¦¿à¦œà§Ÿà§€</label>
         <input type="text" id="dec31Name25" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo25', 'dec31Prev25')" class="w-full text-[11px]" />
-        <input type="text" id="dec31Photo25" placeholder="https://... অথবা ছবি আপলোড" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <input type="text" id="dec31Photo25" placeholder="https://... à¦…à¦¥à¦¬à¦¾ à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡" class="w-full border rounded px-2.5 py-1.5 bg-white" />
         <img id="dec31Prev25" class="hidden w-16 h-16 rounded-lg object-cover border" alt="25" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save &amp; Publish</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">ðŸ’¾ Save &amp; Publish</button>
       </div>
     </form>
   </div>
@@ -209,21 +209,21 @@
 <div id="srDeliveryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">📦 গিফট ডেলিভারি ও রিটেইলার ছবি আপলোড</h3>
-      <button onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#1F3A4D]">ðŸ“¦ à¦—à¦¿à¦«à¦Ÿ à¦¡à§‡à¦²à¦¿à¦­à¦¾à¦°à¦¿ à¦“ à¦°à¦¿à¦Ÿà§‡à¦‡à¦²à¦¾à¦° à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡</h3>
+      <button onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="text-slate-400 font-bold">âœ•</button>
     </div>
     <form onsubmit="handleConfirmGiftDelivery(event)" class="space-y-3 text-xs">
       <input type="hidden" id="delivLotIdx" />
       <div id="delivWinnerSummary" class="bg-slate-50 border rounded-xl p-3 font-bold text-[#1F3A4D]"></div>
       <div>
-        <label class="block font-bold mb-1">রিটেইলারের সাথে গিফট ডেলিভারির ছবি (Upload / URL)</label>
+        <label class="block font-bold mb-1">à¦°à¦¿à¦Ÿà§‡à¦‡à¦²à¦¾à¦°à§‡à¦° à¦¸à¦¾à¦¥à§‡ à¦—à¦¿à¦«à¦Ÿ à¦¡à§‡à¦²à¦¿à¦­à¦¾à¦°à¦¿à¦° à¦›à¦¬à¦¿ (Upload / URL)</label>
         <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(this, 'delivPhotoUrl', 'delivPhotoPrev')" class="w-full text-[11px] mb-1" />
-        <input type="text" id="delivPhotoUrl" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded-lg px-2.5 py-2" />
+        <input type="text" id="delivPhotoUrl" placeholder="https://... à¦…à¦¥à¦¬à¦¾ à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡ à¦•à¦°à§à¦¨" class="w-full border rounded-lg px-2.5 py-2" />
         <img id="delivPhotoPrev" class="hidden w-24 h-24 rounded-xl object-cover border mt-2" alt="Delivery" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-emerald-700 text-white rounded-lg font-bold">✅ Mark Delivered</button>
+        <button type="submit" class="px-4 py-2 bg-emerald-700 text-white rounded-lg font-bold">âœ… Mark Delivered</button>
       </div>
     </form>
   </div>
@@ -233,8 +233,8 @@
 <div id="lotteryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">🎰 লটারি বিজয়ী নির্বাচন / এডিট</h3>
-      <button onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#1F3A4D]">ðŸŽ° à¦²à¦Ÿà¦¾à¦°à¦¿ à¦¬à¦¿à¦œà§Ÿà§€ à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨ / à¦à¦¡à¦¿à¦Ÿ</h3>
+      <button onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="text-slate-400 font-bold">âœ•</button>
     </div>
     <form onsubmit="handleSaveLotteryEdit(event)" class="space-y-2.5 text-xs">
       <input type="hidden" id="editLotIdx" />
@@ -277,7 +277,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Winner</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">ðŸ’¾ Save Winner</button>
       </div>
     </form>
   </div>
@@ -287,8 +287,8 @@
 <div id="retailerModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
     <div class="flex justify-between items-center border-b pb-2">
-      <h3 class="font-bold text-base text-[#1F3A4D]">+ রিটেইলার ও সেল/বকেয়া ডাটা যুক্ত করুন</h3>
-      <button onclick="document.getElementById('retailerModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      <h3 class="font-bold text-base text-[#1F3A4D]">+ à¦°à¦¿à¦Ÿà§‡à¦‡à¦²à¦¾à¦° à¦“ à¦¸à§‡à¦²/à¦¬à¦•à§‡à§Ÿà¦¾ à¦¡à¦¾à¦Ÿà¦¾ à¦¯à§à¦•à§à¦¤ à¦•à¦°à§à¦¨</h3>
+      <button onclick="document.getElementById('retailerModal').classList.add('hidden')" class="text-slate-400 font-bold">âœ•</button>
     </div>
     <form onsubmit="handleSaveRetailer(event)" class="space-y-2.5 text-xs">
       <div class="grid grid-cols-2 gap-2">
@@ -320,7 +320,7 @@
           <input type="number" id="retSold" min="0" value="25" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
         </div>
         <div>
-          <label class="block font-bold mb-1">Due Amount (৳) *</label>
+          <label class="block font-bold mb-1">Due Amount (à§³) *</label>
           <input type="number" id="retDue" min="0" value="0" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
         </div>
       </div>
@@ -332,14 +332,14 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="document.getElementById('retailerModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
-        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Retailer</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">ðŸ’¾ Save Retailer</button>
       </div>
     </form>
   </div>
 </div>
 
 <script>
-const API_BASE_URL = 'https://mohammadia-lottery-api.YOUR_SUBDOMAIN.workers.dev';
+const API_BASE_URL = 'https://mohammadia-lottery-api.<YOUR_SUBDOMAIN>.workers.dev';
 
 const DEFAULT_USERS = {
   'ADMIN':    { role: 'ADMIN', dsr: 'ALL',   pin: '1234', label: 'Main Admin' },
@@ -356,10 +356,10 @@ let retailers = [];
 let winners = [];
 let giftItems = [];
 let dec31Gifts = {
-  '180': { slab: '180', label: '৪র্থ স্ল্যাব (১৮০ পিস)', name: '১৮০ পিস এক্সক্লুসিভ মেগা গিফট', photo: '' },
-  '90':  { slab: '90',  label: '৩য় স্ল্যাব (৯০ পিস)',  name: '৯০ পিস এক্সক্লুসিভ গিফট',  photo: '' },
-  '45':  { slab: '45',  label: '২য় স্ল্যাব (৪৫ পিস)',  name: '৪৫ পিস এক্সক্লুসিভ গিফট',  photo: '' },
-  '25':  { slab: '25',  label: '১ম স্ল্যাব (২৫ পিস)',  name: '২৫ পিস এক্সক্লুসিভ গিফট',  photo: '' }
+  '180': { slab: '180', label: 'à§ªà¦°à§à¦¥ à¦¸à§à¦²à§à¦¯à¦¾à¦¬ (à§§à§®à§¦ à¦ªà¦¿à¦¸)', name: 'à§§à§®à§¦ à¦ªà¦¿à¦¸ à¦à¦•à§à¦¸à¦•à§à¦²à§à¦¸à¦¿à¦­ à¦®à§‡à¦—à¦¾ à¦—à¦¿à¦«à¦Ÿ', photo: '' },
+  '90':  { slab: '90',  label: 'à§©à§Ÿ à¦¸à§à¦²à§à¦¯à¦¾à¦¬ (à§¯à§¦ à¦ªà¦¿à¦¸)',  name: 'à§¯à§¦ à¦ªà¦¿à¦¸ à¦à¦•à§à¦¸à¦•à§à¦²à§à¦¸à¦¿à¦­ à¦—à¦¿à¦«à¦Ÿ',  photo: '' },
+  '45':  { slab: '45',  label: 'à§¨à§Ÿ à¦¸à§à¦²à§à¦¯à¦¾à¦¬ (à§ªà§« à¦ªà¦¿à¦¸)',  name: 'à§ªà§« à¦ªà¦¿à¦¸ à¦à¦•à§à¦¸à¦•à§à¦²à§à¦¸à¦¿à¦­ à¦—à¦¿à¦«à¦Ÿ',  photo: '' },
+  '25':  { slab: '25',  label: 'à§§à¦® à¦¸à§à¦²à§à¦¯à¦¾à¦¬ (à§¨à§« à¦ªà¦¿à¦¸)',  name: 'à§¨à§« à¦ªà¦¿à¦¸ à¦à¦•à§à¦¸à¦•à§à¦²à§à¦¸à¦¿à¦­ à¦—à¦¿à¦«à¦Ÿ',  photo: '' }
 };
 
 window.onload = async function() {
@@ -398,7 +398,7 @@ function handleGateLogin(ev) {
     applyRoleUI();
     renderLotteryUI();
   } else {
-    alert('ভুল User ID বা PIN!');
+    alert('à¦­à§à¦² User ID à¦¬à¦¾ PIN!');
   }
 }
 
@@ -461,9 +461,9 @@ async function syncFromCloudflare() {
       deliveryPhoto: w.delivery_photo || '',
       status: w.status || 'Selected'
     }));
-    document.getElementById('syncBadge').textContent = '● Cloudflare Live';
+    document.getElementById('syncBadge').textContent = 'â— Cloudflare Live';
   } catch (e) {
-    document.getElementById('syncBadge').textContent = '● Offline / Set API URL';
+    document.getElementById('syncBadge').textContent = 'â— Offline / Set API URL';
   }
   renderLotteryUI();
 }
@@ -533,20 +533,20 @@ function renderLotteryUI() {
   const admin = isAdmin();
   const u = getUserObj();
   const elig = retailers.filter(r => (Number(r.approved_sold) || 0) >= 5);
-  document.getElementById('lotEligibleSummary').textContent = `Eligible (≥5 Pcs): ${elig.length} দোকান`;
+  document.getElementById('lotEligibleSummary').textContent = `Eligible (â‰¥5 Pcs): ${elig.length} à¦¦à§‹à¦•à¦¾à¦¨`;
 
   if (admin) {
     const sel = document.getElementById('lotPrizeSelect');
     const auto = getAutoGiftForDate(document.getElementById('lotDrawDate').value);
-    sel.innerHTML = [`<option value="__AUTO__">⚡ Auto (${auto ? auto.name : 'Default'})</option>`]
+    sel.innerHTML = [`<option value="__AUTO__">âš¡ Auto (${auto ? auto.name : 'Default'})</option>`]
       .concat(giftItems.map(g => `<option value="${g.name}">${g.name} (Qty: ${g.qty})</option>`)).join('');
 
     document.getElementById('lotteryGiftItemsList').innerHTML = giftItems.map((g, i) => `
       <span class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-300 px-2.5 py-1 rounded-full font-bold">
-        <span>🎁 ${g.name} (${g.qty})</span>
-        <button type="button" onclick="removeLotteryGiftItem(${i})" class="text-rose-600 font-extrabold">✕</button>
+        <span>ðŸŽ ${g.name} (${g.qty})</span>
+        <button type="button" onclick="removeLotteryGiftItem(${i})" class="text-rose-600 font-extrabold">âœ•</button>
       </span>
-    `).join('') || '<span class="text-slate-400">এখনো গিফট আইটেম যোগ করা হয়নি।</span>';
+    `).join('') || '<span class="text-slate-400">à¦à¦–à¦¨à§‹ à¦—à¦¿à¦«à¦Ÿ à¦†à¦‡à¦Ÿà§‡à¦® à¦¯à§‹à¦— à¦•à¦°à¦¾ à¦¹à§Ÿà¦¨à¦¿à¥¤</span>';
   }
 
   const visible = winners.map((w, idx) => ({ w, idx })).filter(({ w }) => admin || w.dsr === u.dsr);
@@ -558,28 +558,28 @@ function renderLotteryUI() {
         <td class="p-2 font-bold">${w.retailerName} <span class="text-slate-400 font-normal">(${w.market})</span></td>
         <td class="p-2 font-bold">${w.dsr}</td>
         <td class="p-2 text-right font-bold text-emerald-700">${w.qualifiedQty} Pcs</td>
-        <td class="p-2 font-bold text-blue-900">${w.prize} ${w.deliveryPhoto ? '📸' : ''}</td>
+        <td class="p-2 font-bold text-blue-900">${w.prize} ${w.deliveryPhoto ? 'ðŸ“¸' : ''}</td>
         <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${w.status}</span></td>
         <td class="p-2 text-center space-x-1">
           ${admin ? `<button onclick="openLotteryEditModal(${idx})" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
-          ${canDeliv ? `<button onclick="openSrDeliveryModal(${idx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">📸 Deliver</button>` : '-'}
+          ${canDeliv ? `<button onclick="openSrDeliveryModal(${idx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">ðŸ“¸ Deliver</button>` : '-'}
         </td>
       </tr>
     `;
-  }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">কোনো বিজয়ী রেকর্ড নেই</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">à¦•à§‹à¦¨à§‹ à¦¬à¦¿à¦œà§Ÿà§€ à¦°à§‡à¦•à¦°à§à¦¡ à¦¨à§‡à¦‡</td></tr>';
 }
 
 function runLotterySpinAnimation(titleText, giftText, candidates, onComplete) {
   const modal = document.getElementById('lotterySpinnerModal');
   if (!candidates.length) return onComplete();
   document.getElementById('spinnerTitle').textContent = titleText;
-  document.getElementById('spinnerGiftText').textContent = `🎁 গিফট: ${giftText}`;
+  document.getElementById('spinnerGiftText').textContent = `ðŸŽ à¦—à¦¿à¦«à¦Ÿ: ${giftText}`;
   modal.classList.remove('hidden');
   let ticks = 0;
   const timer = setInterval(() => {
     const s = candidates[Math.floor(Math.random() * candidates.length)];
     document.getElementById('spinnerShopName').textContent = s.name;
-    document.getElementById('spinnerShopMeta').textContent = `SR: ${s.dsr} • ${s.market} • ${s.approved_sold} Pcs`;
+    document.getElementById('spinnerShopMeta').textContent = `SR: ${s.dsr} â€¢ ${s.market} â€¢ ${s.approved_sold} Pcs`;
     if (++ticks >= 24) {
       clearInterval(timer);
       setTimeout(() => { modal.classList.add('hidden'); onComplete(); }, 600);
@@ -603,13 +603,13 @@ function drawDailyLotteryWinner() {
 
   const wonReg = new Set(winners.filter(w => w.date !== '2026-12-31' && w.date !== drawDate).map(w => w.lookupKey));
   const pool = retailers.filter(r => (Number(r.approved_sold) || 0) >= 5 && !wonReg.has(r.lookup_key));
-  if (!pool.length) return alert('যোগ্য নতুন রিটেইলার নেই (≥5 Pcs এবং আগে রেগুলার গিফট পাননি)!');
+  if (!pool.length) return alert('à¦¯à§‹à¦—à§à¦¯ à¦¨à¦¤à§à¦¨ à¦°à¦¿à¦Ÿà§‡à¦‡à¦²à¦¾à¦° à¦¨à§‡à¦‡ (â‰¥5 Pcs à¦à¦¬à¦‚ à¦†à¦—à§‡ à¦°à§‡à¦—à§à¦²à¦¾à¦° à¦—à¦¿à¦«à¦Ÿ à¦ªà¦¾à¦¨à¦¨à¦¿)!');
 
-  const prize = document.getElementById('lotPrizeInput').value.trim() || 'ডিসেম্বর ধামাকা লটারি গিফট';
+  const prize = document.getElementById('lotPrizeInput').value.trim() || 'à¦¡à¦¿à¦¸à§‡à¦®à§à¦¬à¦° à¦§à¦¾à¦®à¦¾à¦•à¦¾ à¦²à¦Ÿà¦¾à¦°à¦¿ à¦—à¦¿à¦«à¦Ÿ';
   const giftPhoto = document.getElementById('lotGiftPhotoInput').value.trim();
   const picked = pool[Math.floor(Math.random() * pool.length)];
 
-  runLotterySpinAnimation(`🎰 রেগুলার লটারি (${drawDate})`, prize, pool, async () => {
+  runLotterySpinAnimation(`ðŸŽ° à¦°à§‡à¦—à§à¦²à¦¾à¦° à¦²à¦Ÿà¦¾à¦°à¦¿ (${drawDate})`, prize, pool, async () => {
     await saveWinnerToCloudflare({
       id: drawDate,
       draw_date: drawDate,
@@ -624,25 +624,25 @@ function drawDailyLotteryWinner() {
       status: 'Selected',
       updated_by: currentUser
     });
-    alert(`🎉 বিজয়ী: ${picked.name} (${picked.dsr})`);
+    alert(`ðŸŽ‰ à¦¬à¦¿à¦œà§Ÿà§€: ${picked.name} (${picked.dsr})`);
   });
 }
 
 function drawDec31ExclusiveFourWinners() {
   if (!isAdmin()) return;
   const tiers = [
-    { minQty: 180, label: '১৮০ পিস স্ল্যাব' },
-    { minQty: 90,  label: '৯০ পিস স্ল্যাব' },
-    { minQty: 45,  label: '৪৫ পিস স্ল্যাব' },
-    { minQty: 25,  label: '২৫ পিস স্ল্যাব' }
+    { minQty: 180, label: 'à§§à§®à§¦ à¦ªà¦¿à¦¸ à¦¸à§à¦²à§à¦¯à¦¾à¦¬' },
+    { minQty: 90,  label: 'à§¯à§¦ à¦ªà¦¿à¦¸ à¦¸à§à¦²à§à¦¯à¦¾à¦¬' },
+    { minQty: 45,  label: 'à§ªà§« à¦ªà¦¿à¦¸ à¦¸à§à¦²à§à¦¯à¦¾à¦¬' },
+    { minQty: 25,  label: 'à§¨à§« à¦ªà¦¿à¦¸ à¦¸à§à¦²à§à¦¯à¦¾à¦¬' }
   ];
   const pickedSet = new Set(winners.filter(w => w.date === '2026-12-31').map(w => w.lookupKey));
   const candidates = retailers.filter(r => (Number(r.approved_sold) || 0) >= 25 && (Number(r.due_amount) || 0) <= 0);
 
-  runLotterySpinAnimation('👑 ৩১ ডিসেম্বর এক্সক্লুসিভ ৪-টিয়ার লটারি (Due=৳0)', '১৮০ / ৯০ / ৪৫ / ২৫ পিস স্ল্যাব গিফট', candidates, async () => {
+  runLotterySpinAnimation('ðŸ‘‘ à§©à§§ à¦¡à¦¿à¦¸à§‡à¦®à§à¦¬à¦° à¦à¦•à§à¦¸à¦•à§à¦²à§à¦¸à¦¿à¦­ à§ª-à¦Ÿà¦¿à§Ÿà¦¾à¦° à¦²à¦Ÿà¦¾à¦°à¦¿ (Due=à§³0)', 'à§§à§®à§¦ / à§¯à§¦ / à§ªà§« / à§¨à§« à¦ªà¦¿à¦¸ à¦¸à§à¦²à§à¦¯à¦¾à¦¬ à¦—à¦¿à¦«à¦Ÿ', candidates, async () => {
     const lines = [];
     for (const t of tiers) {
-      const g = dec31Gifts[String(t.minQty)] || { name: `${t.minQty} পিস এক্সক্লুসিভ গিফট`, photo: '' };
+      const g = dec31Gifts[String(t.minQty)] || { name: `${t.minQty} à¦ªà¦¿à¦¸ à¦à¦•à§à¦¸à¦•à§à¦²à§à¦¸à¦¿à¦­ à¦—à¦¿à¦«à¦Ÿ`, photo: '' };
       const pool = retailers.filter(r => (Number(r.approved_sold) || 0) >= t.minQty && (Number(r.due_amount) || 0) <= 0 && !pickedSet.has(r.lookup_key));
       if (pool.length) {
         const win = pool[Math.floor(Math.random() * pool.length)];
@@ -662,12 +662,12 @@ function drawDec31ExclusiveFourWinners() {
           status: 'Selected',
           updated_by: currentUser
         });
-        lines.push(`✅ ${t.label}: ${win.name} (${win.dsr}) → ${g.name}`);
+        lines.push(`âœ… ${t.label}: ${win.name} (${win.dsr}) â†’ ${g.name}`);
       } else {
-        lines.push(`⚠️ ${t.label}: যোগ্য রিটেইলার নেই (Due ৳0 শর্তে)`);
+        lines.push(`âš ï¸ ${t.label}: à¦¯à§‹à¦—à§à¦¯ à¦°à¦¿à¦Ÿà§‡à¦‡à¦²à¦¾à¦° à¦¨à§‡à¦‡ (Due à§³0 à¦¶à¦°à§à¦¤à§‡)`);
       }
     }
-    alert('👑 ৩১ ডিসেম্বর ফলাফল:
+    alert('ðŸ‘‘ à§©à§§ à¦¡à¦¿à¦¸à§‡à¦®à§à¦¬à¦° à¦«à¦²à¦¾à¦«à¦²:
 
 ' + lines.join('
 '));
@@ -697,14 +697,14 @@ async function handleSaveDec31Gifts(ev) {
     body: JSON.stringify({ dec31Gifts, updated_by: currentUser })
   });
   document.getElementById('dec31GiftModal').classList.add('hidden');
-  alert('✅ ৩১ ডিসেম্বরের ৪টি স্ল্যাবের গিফট ও ছবি সেভ হয়েছে!');
+  alert('âœ… à§©à§§ à¦¡à¦¿à¦¸à§‡à¦®à§à¦¬à¦°à§‡à¦° à§ªà¦Ÿà¦¿ à¦¸à§à¦²à§à¦¯à¦¾à¦¬à§‡à¦° à¦—à¦¿à¦«à¦Ÿ à¦“ à¦›à¦¬à¦¿ à¦¸à§‡à¦­ à¦¹à§Ÿà§‡à¦›à§‡!');
 }
 
 function openSrDeliveryModal(idx) {
   const w = winners[idx];
   if (!w) return;
   document.getElementById('delivLotIdx').value = idx;
-  document.getElementById('delivWinnerSummary').textContent = `${w.date} • ${w.retailerName} (${w.dsr}) — ${w.prize}`;
+  document.getElementById('delivWinnerSummary').textContent = `${w.date} â€¢ ${w.retailerName} (${w.dsr}) â€” ${w.prize}`;
   document.getElementById('delivPhotoUrl').value = w.deliveryPhoto || '';
   document.getElementById('srDeliveryModal').classList.remove('hidden');
 }
@@ -818,8 +818,8 @@ function copyRetailerLotteryLink() {
   const url = getLotteryUrl();
   const ta = document.createElement('textarea');
   ta.value = url; document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); alert('লিংক কপি হয়েছে:
-' + url); } catch (e) { prompt('লিংক কপি করুন:', url); }
+  try { document.execCommand('copy'); alert('à¦²à¦¿à¦‚à¦• à¦•à¦ªà¦¿ à¦¹à§Ÿà§‡à¦›à§‡:
+' + url); } catch (e) { prompt('à¦²à¦¿à¦‚à¦• à¦•à¦ªà¦¿ à¦•à¦°à§à¦¨:', url); }
   document.body.removeChild(ta);
 }
 </script>
