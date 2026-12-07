@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mohammadia Digital — Admin & SR Lottery Portal (Cloudflare)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; color: #0F172A; }
+</style>
+</head>
+<body class="min-h-screen pb-14">
+
+<!-- LOGIN GATE -->
+<div id="loginGate" class="fixed inset-0 bg-gradient-to-br from-[#132633] via-[#1F3A4D] to-[#2C526B] z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+    <div class="text-center border-b pb-3">
+      <span class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">SYMPHONY • বিজয় ধামাকা ২০২৬</span>
+      <h2 class="text-xl font-extrabold text-[#1F3A4D] mt-1">মোহাম্মাদীয়া ডিজিটাল</h2>
+      <p class="text-xs text-slate-500">Admin &amp; SR লটারি পোর্টাল (Cloudflare Edition)</p>
+    </div>
+    <div class="grid grid-cols-2 gap-2" id="gateUserGrid"></div>
+    <form onsubmit="handleGateLogin(event)" class="space-y-3 pt-2 border-t">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">User ID</label>
+        <input type="text" id="gateUserId" value="ADMIN" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-extrabold uppercase text-[#1F3A4D]" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">PIN Code</label>
+        <input type="password" id="gatePin" placeholder="PIN লিখুন" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
+      </div>
+      <button type="submit" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2.5 rounded-lg text-sm shadow">
+        🔐 Login to Portal
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN PORTAL -->
+<div id="mainPortal" class="hidden">
+  <header class="bg-[#1F3A4D] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-xs px-2 py-0.5 rounded">SYMPHONY</span>
+          <h1 id="headerTitle" class="text-lg sm:text-xl font-bold">মোহাম্মাদীয়া ডিজিটাল — লটারি ও অফার পোর্টাল</h1>
+        </div>
+        <p class="text-xs text-slate-300 mt-0.5">Cloudflare Workers + D1 ব্যাকআপ • রাত ১১:৩১–১১:৫৯ অটো লটারি সক্রিয়</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="syncBadge" class="text-xs bg-emerald-600 px-2.5 py-1 rounded-full font-semibold">● Ready</span>
+        <button onclick="openRetailerLotteryPage()" class="text-xs bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded-lg font-bold">🌐 Retailer Page</button>
+        <button onclick="copyRetailerLotteryLink()" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg font-bold">🔗 Copy Link</button>
+        <button onclick="logoutToGate()" class="text-xs bg-amber-400 text-[#1F3A4D] px-3 py-1.5 rounded-lg font-extrabold">🚪 <span id="currentUserBadge">USER</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-4 space-y-4">
+    <!-- ADMIN CONTROLS -->
+    <section id="adminLotteryControls" class="hidden bg-white rounded-xl border border-amber-300 shadow-sm p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+        <div>
+          <h2 class="text-base font-extrabold text-[#1F3A4D]">👑 Admin লটারি কন্ট্রোল ও গিফট ম্যানেজমেন্ট</h2>
+          <p class="text-xs text-slate-500">রেগুলার: ≥5 Pcs (মাসে ১ বার) • ৩১ Dec: ২৫/৪৫/৯০/১৮০ পিস স্ল্যাবে Due = ৳0 থাকা ৪ জন বিজয়ী</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openDec31GiftUploadModal()" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">🖼️ 31 Dec গিফট ছবি (25/45/90/180)</button>
+          <button type="button" onclick="openAddRetailerModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">+ Add / Update Retailer</button>
+        </div>
+      </div>
+
+      <!-- Regular Gift Pool Form -->
+      <form onsubmit="handleAddLotteryGiftItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+        <div>
+          <label class="block font-bold mb-1">Regular Gift Name *</label>
+          <input type="text" id="newGiftName" placeholder="যেমন: রাইস কুকার / ৫L তেল" required class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Qty (কয়টি গিফট) *</label>
+          <input type="number" id="newGiftQty" min="1" value="5" required class="w-full border rounded-lg px-2.5 py-1.5 font-bold text-right bg-white" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Gift Photo (Upload / URL)</label>
+          <input type="file" accept="image/*" onchange="handleImageUpload(this, 'newGiftPhoto', 'newGiftPrev')" class="w-full text-[11px] mb-0.5" />
+          <input type="text" id="newGiftPhoto" placeholder="https://... অথবা আপলোড" class="w-full border rounded-lg px-2 py-1 bg-white" />
+          <img id="newGiftPrev" class="hidden w-10 h-10 rounded object-cover border mt-1" alt="Preview" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2 rounded-lg shadow">+ Add Gift Pool</button>
+        </div>
+      </form>
+
+      <div id="lotteryGiftItemsList" class="flex flex-wrap gap-2 text-xs"></div>
+
+      <!-- Draw Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs pt-1">
+        <div>
+          <label class="block font-bold mb-1">Schedule Start</label>
+          <input type="date" id="lotScheduleStart" value="2026-12-07" onchange="onChangeLotDrawDate()" class="w-full border rounded-lg px-2 py-1.5 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Draw Date *</label>
+          <input type="date" id="lotDrawDate" onchange="onChangeLotDrawDate()" class="w-full border rounded-lg px-2 py-1.5 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Gift / Prize</label>
+          <select id="lotPrizeSelect" onchange="onSelectLotPrizeDropdown()" class="w-full border rounded-lg px-2 py-1.5 font-bold mb-1"></select>
+          <input type="text" id="lotPrizeInput" value="ডিসেম্বর ধামাকা লটারি গিফট" class="w-full border rounded-lg px-2 py-1" />
+          <input type="hidden" id="lotGiftPhotoInput" />
+        </div>
+        <div class="flex items-end">
+          <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2 rounded-lg shadow">🎲 Auto Draw (1)</button>
+        </div>
+        <div class="flex items-end">
+          <button type="button" onclick="openLotteryEditModal(-1)" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-2 rounded-lg shadow">✍️ Manual Pick</button>
+        </div>
+        <div class="flex items-end">
+          <button type="button" onclick="drawDec31ExclusiveFourWinners()" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 rounded-lg shadow">👑 31 Dec 4-Tier</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WINNERS TABLE -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-[#1F3A4D]">🏆 ঘোষিত লটারি বিজয়ী ও ডেলিভারি তালিকা</h2>
+        <span id="lotEligibleSummary" class="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full">Eligible (≥5 Pcs): 0</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="bg-[#1F3A4D] text-white">
+              <th class="p-2 text-left">Date</th>
+              <th class="p-2 text-left">Retailer &amp; Photo</th>
+              <th class="p-2 text-left">SR</th>
+              <th class="p-2 text-right">Approved Qty</th>
+              <th class="p-2 text-left">Gift &amp; Delivery Proof</th>
+              <th class="p-2 text-center">Status</th>
+              <th class="p-2 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminLotteryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- LIVE SPINNER MODAL -->
+<div id="lotterySpinnerModal" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
+  <div class="bg-gradient-to-br from-[#1F3A4D] via-teal-900 to-emerald-950 text-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-amber-400 shadow-2xl">
+    <div class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-3 py-1 rounded-full">🎰 LIVE LOTTERY DRAW</div>
+    <h3 id="spinnerTitle" class="text-lg font-extrabold text-amber-300">বিজয়ী নির্বাচন চলছে...</h3>
+    <div class="bg-white/10 border border-white/20 rounded-2xl py-6 px-4 space-y-1">
+      <div id="spinnerShopName" class="text-2xl font-extrabold text-white">---</div>
+      <div id="spinnerShopMeta" class="text-xs text-emerald-200 font-semibold">---</div>
+    </div>
+    <div id="spinnerGiftText" class="text-xs text-amber-100 font-bold">🎁 ---</div>
+  </div>
+</div>
+
+<!-- 31 DEC 4-SLAB GIFT UPLOAD MODAL -->
+<div id="dec31GiftModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">👑 ৩১ ডিসেম্বর এক্সক্লুসিভ গিফট ও ছবি (স্ল্যাব অনুযায়ী)</h3>
+      <button onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <form onsubmit="handleSaveDec31Gifts(event)" class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
+      <div class="border rounded-xl p-2.5 bg-amber-50/50 space-y-1.5">
+        <label class="font-extrabold text-[#1F3A4D] block">৪র্থ স্ল্যাব (১৮০ পিস) — ১ জন বিজয়ী</label>
+        <input type="text" id="dec31Name180" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo180', 'dec31Prev180')" class="w-full text-[11px]" />
+        <input type="text" id="dec31Photo180" placeholder="https://... অথবা ছবি আপলোড" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="dec31Prev180" class="hidden w-16 h-16 rounded-lg object-cover border" alt="180" />
+      </div>
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-extrabold text-[#1F3A4D] block">৩য় স্ল্যাব (৯০ পিস) — ১ জন বিজয়ী</label>
+        <input type="text" id="dec31Name90" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo90', 'dec31Prev90')" class="w-full text-[11px]" />
+        <input type="text" id="dec31Photo90" placeholder="https://... অথবা ছবি আপলোড" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="dec31Prev90" class="hidden w-16 h-16 rounded-lg object-cover border" alt="90" />
+      </div>
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-extrabold text-[#1F3A4D] block">২য় স্ল্যাব (৪৫ পিস) — ১ জন বিজয়ী</label>
+        <input type="text" id="dec31Name45" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo45', 'dec31Prev45')" class="w-full text-[11px]" />
+        <input type="text" id="dec31Photo45" placeholder="https://... অথবা ছবি আপলোড" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="dec31Prev45" class="hidden w-16 h-16 rounded-lg object-cover border" alt="45" />
+      </div>
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-extrabold text-[#1F3A4D] block">১ম স্ল্যাব (২৫ পিস) — ১ জন বিজয়ী</label>
+        <input type="text" id="dec31Name25" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo25', 'dec31Prev25')" class="w-full text-[11px]" />
+        <input type="text" id="dec31Photo25" placeholder="https://... অথবা ছবি আপলোড" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="dec31Prev25" class="hidden w-16 h-16 rounded-lg object-cover border" alt="25" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save &amp; Publish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SR DELIVERY PHOTO MODAL -->
+<div id="srDeliveryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">📦 গিফট ডেলিভারি ও রিটেইলার ছবি আপলোড</h3>
+      <button onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <form onsubmit="handleConfirmGiftDelivery(event)" class="space-y-3 text-xs">
+      <input type="hidden" id="delivLotIdx" />
+      <div id="delivWinnerSummary" class="bg-slate-50 border rounded-xl p-3 font-bold text-[#1F3A4D]"></div>
+      <div>
+        <label class="block font-bold mb-1">রিটেইলারের সাথে গিফট ডেলিভারির ছবি (Upload / URL)</label>
+        <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(this, 'delivPhotoUrl', 'delivPhotoPrev')" class="w-full text-[11px] mb-1" />
+        <input type="text" id="delivPhotoUrl" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded-lg px-2.5 py-2" />
+        <img id="delivPhotoPrev" class="hidden w-24 h-24 rounded-xl object-cover border mt-2" alt="Delivery" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-emerald-700 text-white rounded-lg font-bold">✅ Mark Delivered</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MANUAL LOTTERY MODAL -->
+<div id="lotteryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">🎰 লটারি বিজয়ী নির্বাচন / এডিট</h3>
+      <button onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <form onsubmit="handleSaveLotteryEdit(event)" class="space-y-2.5 text-xs">
+      <input type="hidden" id="editLotIdx" />
+      <div>
+        <label class="block font-bold mb-1">Draw Date *</label>
+        <input type="date" id="editLotDate" required class="w-full border rounded-lg px-2.5 py-2 font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Retailer *</label>
+        <select id="editLotRetailer" onchange="onPickEditLotRetailer()" required class="w-full border rounded-lg px-2.5 py-2 font-bold"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">Approved Sold (Pcs)</label>
+          <input type="number" id="editLotQty" min="0" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Status</label>
+          <select id="editLotStatus" class="w-full border rounded-lg px-2.5 py-2 font-bold">
+            <option value="Selected">Selected</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Gift Name *</label>
+        <input type="text" id="editLotPrize" required class="w-full border rounded-lg px-2.5 py-2 font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Retailer Photo (Upload / URL)</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'editLotRetPhoto', 'editLotRetPreview')" class="w-full text-[11px] mb-1" />
+        <input type="text" id="editLotRetPhoto" class="w-full border rounded-lg px-2.5 py-2" />
+        <img id="editLotRetPreview" class="hidden w-12 h-12 rounded object-cover border mt-1" alt="Preview" />
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Gift Photo (Upload / URL)</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'editLotGiftPhoto', 'editLotGiftPreview')" class="w-full text-[11px] mb-1" />
+        <input type="text" id="editLotGiftPhoto" class="w-full border rounded-lg px-2.5 py-2" />
+        <img id="editLotGiftPreview" class="hidden w-12 h-12 rounded object-cover border mt-1" alt="Preview" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Winner</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD RETAILER MODAL -->
+<div id="retailerModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">+ রিটেইলার ও সেল/বকেয়া ডাটা যুক্ত করুন</h3>
+      <button onclick="document.getElementById('retailerModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <form onsubmit="handleSaveRetailer(event)" class="space-y-2.5 text-xs">
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">SR *</label>
+          <select id="retDsr" class="w-full border rounded-lg px-2.5 py-2 font-bold">
+            <option value="MILON">MILON</option>
+            <option value="HABIB">HABIB</option>
+            <option value="RANA">RANA</option>
+            <option value="RUHUL">RUHUL</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Retailer ID</label>
+          <input type="text" id="retId" placeholder="RET-51001" class="w-full border rounded-lg px-2.5 py-2" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Retailer Name *</label>
+        <input type="text" id="retName" required class="w-full border rounded-lg px-2.5 py-2 font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Market *</label>
+        <input type="text" id="retMarket" required class="w-full border rounded-lg px-2.5 py-2" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">Approved Sold (Pcs) *</label>
+          <input type="number" id="retSold" min="0" value="25" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Due Amount (৳) *</label>
+          <input type="number" id="retDue" min="0" value="0" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Retailer Photo (Upload / URL)</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'retPhoto', 'retPrev')" class="w-full text-[11px] mb-1" />
+        <input type="text" id="retPhoto" class="w-full border rounded-lg px-2.5 py-2" />
+        <img id="retPrev" class="hidden w-12 h-12 rounded object-cover border mt-1" alt="Preview" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('retailerModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Retailer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const API_BASE_URL = 'https://mohammadia-lottery-api.YOUR_SUBDOMAIN.workers.dev';
+
+const DEFAULT_USERS = {
+  'ADMIN':    { role: 'ADMIN', dsr: 'ALL',   pin: '1234', label: 'Main Admin' },
+  'MAMUN':    { role: 'ADMIN', dsr: 'ALL',   pin: '5555', label: 'Mamun (Admin)' },
+  'CHANDAN':  { role: 'ADMIN', dsr: 'ALL',   pin: '6666', label: 'Chandan (Admin)' },
+  'SR-MILON': { role: 'SR',    dsr: 'MILON', pin: '1111', label: 'MILON (SR)' },
+  'SR-HABIB': { role: 'SR',    dsr: 'HABIB', pin: '2222', label: 'HABIB (SR)' },
+  'SR-RANA':  { role: 'SR',    dsr: 'RANA',  pin: '3333', label: 'RANA (SR)' },
+  'SR-RUHUL': { role: 'SR',    dsr: 'RUHUL', pin: '4444', label: 'RUHUL (SR)' }
+};
+
+let currentUser = localStorage.getItem('md_cf_user') || null;
+let retailers = [];
+let winners = [];
+let giftItems = [];
+let dec31Gifts = {
+  '180': { slab: '180', label: '৪র্থ স্ল্যাব (১৮০ পিস)', name: '১৮০ পিস এক্সক্লুসিভ মেগা গিফট', photo: '' },
+  '90':  { slab: '90',  label: '৩য় স্ল্যাব (৯০ পিস)',  name: '৯০ পিস এক্সক্লুসিভ গিফট',  photo: '' },
+  '45':  { slab: '45',  label: '২য় স্ল্যাব (৪৫ পিস)',  name: '৪৫ পিস এক্সক্লুসিভ গিফট',  photo: '' },
+  '25':  { slab: '25',  label: '১ম স্ল্যাব (২৫ পিস)',  name: '২৫ পিস এক্সক্লুসিভ গিফট',  photo: '' }
+};
+
+window.onload = async function() {
+  document.getElementById('lotDrawDate').value = new Date().toISOString().slice(0, 10);
+  if (currentUser && DEFAULT_USERS[currentUser]) {
+    document.getElementById('loginGate').classList.add('hidden');
+    document.getElementById('mainPortal').classList.remove('hidden');
+    applyRoleUI();
+  } else {
+    renderLoginGate();
+  }
+  await syncFromCloudflare();
+};
+
+function renderLoginGate() {
+  document.getElementById('loginGate').classList.remove('hidden');
+  document.getElementById('mainPortal').classList.add('hidden');
+  const active = document.getElementById('gateUserId').value || 'ADMIN';
+  document.getElementById('gateUserGrid').innerHTML = Object.keys(DEFAULT_USERS).map(uid => `
+    <button type="button" onclick="document.getElementById('gateUserId').value='${uid}';renderLoginGate()" class="border rounded-lg p-2 text-left text-xs ${active === uid ? 'border-[#1F3A4D] bg-blue-50 font-bold' : ''}">
+      <div class="font-extrabold text-[#1F3A4D]">${uid}</div>
+      <div class="text-[10px] text-slate-500">${DEFAULT_USERS[uid].label}</div>
+    </button>
+  `).join('');
+}
+
+function handleGateLogin(ev) {
+  ev.preventDefault();
+  const uid = document.getElementById('gateUserId').value.trim().toUpperCase();
+  const pin = document.getElementById('gatePin').value.trim();
+  if (DEFAULT_USERS[uid] && DEFAULT_USERS[uid].pin === pin) {
+    currentUser = uid;
+    localStorage.setItem('md_cf_user', uid);
+    document.getElementById('loginGate').classList.add('hidden');
+    document.getElementById('mainPortal').classList.remove('hidden');
+    applyRoleUI();
+    renderLotteryUI();
+  } else {
+    alert('ভুল User ID বা PIN!');
+  }
+}
+
+function logoutToGate() {
+  currentUser = null;
+  localStorage.removeItem('md_cf_user');
+  renderLoginGate();
+}
+
+function isAdmin() { return currentUser && DEFAULT_USERS[currentUser]?.role === 'ADMIN'; }
+function getUserObj() { return DEFAULT_USERS[currentUser] || { role: 'SR', dsr: 'MILON' }; }
+
+function applyRoleUI() {
+  document.getElementById('currentUserBadge').textContent = currentUser;
+  document.getElementById('adminLotteryControls').classList.toggle('hidden', !isAdmin());
+}
+
+function handleImageUpload(fileInput, targetInputId, previewImgId) {
+  const file = fileInput?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const maxSize = 360;
+      let w = img.width, h = img.height;
+      if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+      else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+      document.getElementById(targetInputId).value = dataUrl;
+      const prev = document.getElementById(previewImgId);
+      if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function syncFromCloudflare() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/lottery/public`);
+    const data = await res.json();
+    retailers = data.retailers || [];
+    giftItems = (data.giftItems || []).map(g => ({ id: g.id, name: g.name, qty: g.qty, photo: g.photo_url || '' }));
+    if (data.dec31Gifts) dec31Gifts = data.dec31Gifts;
+    winners = (data.winners || []).map(w => ({
+      id: w.id,
+      date: w.draw_date,
+      lookupKey: w.lookup_key,
+      dsr: w.dsr,
+      retailerName: w.retailer_name,
+      market: w.market || '',
+      qualifiedQty: Number(w.qualified_qty) || 0,
+      prize: w.prize,
+      retailerPhoto: w.retailer_photo || '',
+      giftPhoto: w.gift_photo || '',
+      deliveryPhoto: w.delivery_photo || '',
+      status: w.status || 'Selected'
+    }));
+    document.getElementById('syncBadge').textContent = '● Cloudflare Live';
+  } catch (e) {
+    document.getElementById('syncBadge').textContent = '● Offline / Set API URL';
+  }
+  renderLotteryUI();
+}
+
+function getAutoGiftForDate(targetDateStr) {
+  if (!giftItems.length || !targetDateStr) return null;
+  const startStr = document.getElementById('lotScheduleStart')?.value || '2026-12-07';
+  const offset = Math.floor((new Date(targetDateStr + 'T00:00:00') - new Date(startStr + 'T00:00:00')) / 86400000);
+  if (offset < 0) return giftItems[0];
+  let cursor = 0;
+  for (const item of giftItems) {
+    const q = Math.max(Number(item.qty) || 0, 0);
+    if (offset < cursor + q) return item;
+    cursor += q;
+  }
+  return giftItems[giftItems.length - 1];
+}
+
+function onChangeLotDrawDate() {
+  const drawDate = document.getElementById('lotDrawDate').value;
+  const auto = getAutoGiftForDate(drawDate);
+  if (auto) {
+    document.getElementById('lotPrizeInput').value = auto.name;
+    document.getElementById('lotGiftPhotoInput').value = auto.photo || '';
+  }
+  renderLotteryUI();
+}
+
+function onSelectLotPrizeDropdown() {
+  const val = document.getElementById('lotPrizeSelect').value;
+  if (!val || val === '__AUTO__') return onChangeLotDrawDate();
+  const found = giftItems.find(g => g.name === val);
+  document.getElementById('lotPrizeInput').value = val;
+  document.getElementById('lotGiftPhotoInput').value = found?.photo || '';
+}
+
+async function handleAddLotteryGiftItem(ev) {
+  ev.preventDefault();
+  if (!isAdmin()) return;
+  const name = document.getElementById('newGiftName').value.trim();
+  const qty = Math.max(parseInt(document.getElementById('newGiftQty').value, 10) || 1, 1);
+  const photo = document.getElementById('newGiftPhoto').value.trim();
+  giftItems.push({ id: 'GIFT-' + Date.now(), name, qty, photo });
+  await fetch(`${API_BASE_URL}/api/lottery/gifts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ giftItems, updated_by: currentUser })
+  });
+  document.getElementById('newGiftName').value = '';
+  document.getElementById('newGiftPhoto').value = '';
+  document.getElementById('newGiftPrev').classList.add('hidden');
+  onChangeLotDrawDate();
+}
+
+async function removeLotteryGiftItem(idx) {
+  if (!isAdmin()) return;
+  giftItems.splice(idx, 1);
+  await fetch(`${API_BASE_URL}/api/lottery/gifts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ giftItems, updated_by: currentUser })
+  });
+  onChangeLotDrawDate();
+}
+
+function renderLotteryUI() {
+  const admin = isAdmin();
+  const u = getUserObj();
+  const elig = retailers.filter(r => (Number(r.approved_sold) || 0) >= 5);
+  document.getElementById('lotEligibleSummary').textContent = `Eligible (≥5 Pcs): ${elig.length} দোকান`;
+
+  if (admin) {
+    const sel = document.getElementById('lotPrizeSelect');
+    const auto = getAutoGiftForDate(document.getElementById('lotDrawDate').value);
+    sel.innerHTML = [`<option value="__AUTO__">⚡ Auto (${auto ? auto.name : 'Default'})</option>`]
+      .concat(giftItems.map(g => `<option value="${g.name}">${g.name} (Qty: ${g.qty})</option>`)).join('');
+
+    document.getElementById('lotteryGiftItemsList').innerHTML = giftItems.map((g, i) => `
+      <span class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-300 px-2.5 py-1 rounded-full font-bold">
+        <span>🎁 ${g.name} (${g.qty})</span>
+        <button type="button" onclick="removeLotteryGiftItem(${i})" class="text-rose-600 font-extrabold">✕</button>
+      </span>
+    `).join('') || '<span class="text-slate-400">এখনো গিফট আইটেম যোগ করা হয়নি।</span>';
+  }
+
+  const visible = winners.map((w, idx) => ({ w, idx })).filter(({ w }) => admin || w.dsr === u.dsr);
+  document.getElementById('adminLotteryBody').innerHTML = visible.map(({ w, idx }) => {
+    const canDeliv = admin || (u.role === 'SR' && w.dsr === u.dsr);
+    return `
+      <tr class="border-b hover:bg-slate-50">
+        <td class="p-2 font-bold">${w.date}</td>
+        <td class="p-2 font-bold">${w.retailerName} <span class="text-slate-400 font-normal">(${w.market})</span></td>
+        <td class="p-2 font-bold">${w.dsr}</td>
+        <td class="p-2 text-right font-bold text-emerald-700">${w.qualifiedQty} Pcs</td>
+        <td class="p-2 font-bold text-blue-900">${w.prize} ${w.deliveryPhoto ? '📸' : ''}</td>
+        <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${w.status}</span></td>
+        <td class="p-2 text-center space-x-1">
+          ${admin ? `<button onclick="openLotteryEditModal(${idx})" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
+          ${canDeliv ? `<button onclick="openSrDeliveryModal(${idx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">📸 Deliver</button>` : '-'}
+        </td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">কোনো বিজয়ী রেকর্ড নেই</td></tr>';
+}
+
+function runLotterySpinAnimation(titleText, giftText, candidates, onComplete) {
+  const modal = document.getElementById('lotterySpinnerModal');
+  if (!candidates.length) return onComplete();
+  document.getElementById('spinnerTitle').textContent = titleText;
+  document.getElementById('spinnerGiftText').textContent = `🎁 গিফট: ${giftText}`;
+  modal.classList.remove('hidden');
+  let ticks = 0;
+  const timer = setInterval(() => {
+    const s = candidates[Math.floor(Math.random() * candidates.length)];
+    document.getElementById('spinnerShopName').textContent = s.name;
+    document.getElementById('spinnerShopMeta').textContent = `SR: ${s.dsr} • ${s.market} • ${s.approved_sold} Pcs`;
+    if (++ticks >= 24) {
+      clearInterval(timer);
+      setTimeout(() => { modal.classList.add('hidden'); onComplete(); }, 600);
+    }
+  }, 105);
+}
+
+async function saveWinnerToCloudflare(payload) {
+  await fetch(`${API_BASE_URL}/api/lottery/winner`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  await syncFromCloudflare();
+}
+
+function drawDailyLotteryWinner() {
+  if (!isAdmin()) return;
+  const drawDate = document.getElementById('lotDrawDate').value;
+  if (drawDate === '2026-12-31') return drawDec31ExclusiveFourWinners();
+
+  const wonReg = new Set(winners.filter(w => w.date !== '2026-12-31' && w.date !== drawDate).map(w => w.lookupKey));
+  const pool = retailers.filter(r => (Number(r.approved_sold) || 0) >= 5 && !wonReg.has(r.lookup_key));
+  if (!pool.length) return alert('যোগ্য নতুন রিটেইলার নেই (≥5 Pcs এবং আগে রেগুলার গিফট পাননি)!');
+
+  const prize = document.getElementById('lotPrizeInput').value.trim() || 'ডিসেম্বর ধামাকা লটারি গিফট';
+  const giftPhoto = document.getElementById('lotGiftPhotoInput').value.trim();
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+
+  runLotterySpinAnimation(`🎰 রেগুলার লটারি (${drawDate})`, prize, pool, async () => {
+    await saveWinnerToCloudflare({
+      id: drawDate,
+      draw_date: drawDate,
+      lookup_key: picked.lookup_key,
+      dsr: picked.dsr,
+      retailer_name: picked.name,
+      market: picked.market,
+      qualified_qty: Number(picked.approved_sold) || 0,
+      prize,
+      retailer_photo: picked.photo_url || '',
+      gift_photo: giftPhoto,
+      status: 'Selected',
+      updated_by: currentUser
+    });
+    alert(`🎉 বিজয়ী: ${picked.name} (${picked.dsr})`);
+  });
+}
+
+function drawDec31ExclusiveFourWinners() {
+  if (!isAdmin()) return;
+  const tiers = [
+    { minQty: 180, label: '১৮০ পিস স্ল্যাব' },
+    { minQty: 90,  label: '৯০ পিস স্ল্যাব' },
+    { minQty: 45,  label: '৪৫ পিস স্ল্যাব' },
+    { minQty: 25,  label: '২৫ পিস স্ল্যাব' }
+  ];
+  const pickedSet = new Set(winners.filter(w => w.date === '2026-12-31').map(w => w.lookupKey));
+  const candidates = retailers.filter(r => (Number(r.approved_sold) || 0) >= 25 && (Number(r.due_amount) || 0) <= 0);
+
+  runLotterySpinAnimation('👑 ৩১ ডিসেম্বর এক্সক্লুসিভ ৪-টিয়ার লটারি (Due=৳0)', '১৮০ / ৯০ / ৪৫ / ২৫ পিস স্ল্যাব গিফট', candidates, async () => {
+    const lines = [];
+    for (const t of tiers) {
+      const g = dec31Gifts[String(t.minQty)] || { name: `${t.minQty} পিস এক্সক্লুসিভ গিফট`, photo: '' };
+      const pool = retailers.filter(r => (Number(r.approved_sold) || 0) >= t.minQty && (Number(r.due_amount) || 0) <= 0 && !pickedSet.has(r.lookup_key));
+      if (pool.length) {
+        const win = pool[Math.floor(Math.random() * pool.length)];
+        pickedSet.add(win.lookup_key);
+        await saveWinnerToCloudflare({
+          id: `2026-12-31-${win.lookup_key}`,
+          draw_date: '2026-12-31',
+          tier_label: t.label,
+          lookup_key: win.lookup_key,
+          dsr: win.dsr,
+          retailer_name: win.name,
+          market: win.market,
+          qualified_qty: Number(win.approved_sold) || 0,
+          prize: `[${t.label}] ${g.name}`,
+          retailer_photo: win.photo_url || '',
+          gift_photo: g.photo || '',
+          status: 'Selected',
+          updated_by: currentUser
+        });
+        lines.push(`✅ ${t.label}: ${win.name} (${win.dsr}) → ${g.name}`);
+      } else {
+        lines.push(`⚠️ ${t.label}: যোগ্য রিটেইলার নেই (Due ৳0 শর্তে)`);
+      }
+    }
+    alert('👑 ৩১ ডিসেম্বর ফলাফল:
+
+' + lines.join('
+'));
+  });
+}
+
+function openDec31GiftUploadModal() {
+  ['180', '90', '45', '25'].forEach(s => {
+    const g = dec31Gifts[s] || {};
+    document.getElementById('dec31Name' + s).value = g.name || '';
+    document.getElementById('dec31Photo' + s).value = g.photo || '';
+    const prev = document.getElementById('dec31Prev' + s);
+    if (g.photo) { prev.src = g.photo; prev.classList.remove('hidden'); } else prev.classList.add('hidden');
+  });
+  document.getElementById('dec31GiftModal').classList.remove('hidden');
+}
+
+async function handleSaveDec31Gifts(ev) {
+  ev.preventDefault();
+  ['180', '90', '45', '25'].forEach(s => {
+    dec31Gifts[s].name = document.getElementById('dec31Name' + s).value.trim();
+    dec31Gifts[s].photo = document.getElementById('dec31Photo' + s).value.trim();
+  });
+  await fetch(`${API_BASE_URL}/api/lottery/gifts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dec31Gifts, updated_by: currentUser })
+  });
+  document.getElementById('dec31GiftModal').classList.add('hidden');
+  alert('✅ ৩১ ডিসেম্বরের ৪টি স্ল্যাবের গিফট ও ছবি সেভ হয়েছে!');
+}
+
+function openSrDeliveryModal(idx) {
+  const w = winners[idx];
+  if (!w) return;
+  document.getElementById('delivLotIdx').value = idx;
+  document.getElementById('delivWinnerSummary').textContent = `${w.date} • ${w.retailerName} (${w.dsr}) — ${w.prize}`;
+  document.getElementById('delivPhotoUrl').value = w.deliveryPhoto || '';
+  document.getElementById('srDeliveryModal').classList.remove('hidden');
+}
+
+async function handleConfirmGiftDelivery(ev) {
+  ev.preventDefault();
+  const w = winners[Number(document.getElementById('delivLotIdx').value)];
+  if (!w) return;
+  await saveWinnerToCloudflare({
+    id: w.id || w.date,
+    draw_date: w.date,
+    lookup_key: w.lookupKey,
+    dsr: w.dsr,
+    retailer_name: w.retailerName,
+    market: w.market,
+    qualified_qty: w.qualifiedQty,
+    prize: w.prize,
+    retailer_photo: w.retailerPhoto,
+    gift_photo: w.giftPhoto,
+    delivery_photo: document.getElementById('delivPhotoUrl').value.trim(),
+    status: 'Delivered',
+    updated_by: currentUser
+  });
+  document.getElementById('srDeliveryModal').classList.add('hidden');
+}
+
+function openLotteryEditModal(idx) {
+  document.getElementById('editLotIdx').value = idx;
+  const sel = document.getElementById('editLotRetailer');
+  sel.innerHTML = retailers.map(r => `<option value="${r.lookup_key}">${r.lookup_key}</option>`).join('');
+  if (idx >= 0 && winners[idx]) {
+    const w = winners[idx];
+    document.getElementById('editLotDate').value = w.date;
+    sel.value = w.lookupKey;
+    document.getElementById('editLotQty').value = w.qualifiedQty;
+    document.getElementById('editLotStatus').value = w.status;
+    document.getElementById('editLotPrize').value = w.prize;
+    document.getElementById('editLotRetPhoto').value = w.retailerPhoto;
+    document.getElementById('editLotGiftPhoto').value = w.giftPhoto;
+  } else {
+    document.getElementById('editLotDate').value = document.getElementById('lotDrawDate').value;
+    document.getElementById('editLotPrize').value = document.getElementById('lotPrizeInput').value;
+    document.getElementById('editLotGiftPhoto').value = document.getElementById('lotGiftPhotoInput').value;
+    onPickEditLotRetailer();
+  }
+  document.getElementById('lotteryModal').classList.remove('hidden');
+}
+
+function onPickEditLotRetailer() {
+  const r = retailers.find(x => x.lookup_key === document.getElementById('editLotRetailer').value);
+  if (r) {
+    document.getElementById('editLotQty').value = r.approved_sold || 0;
+    document.getElementById('editLotRetPhoto').value = r.photo_url || '';
+  }
+}
+
+async function handleSaveLotteryEdit(ev) {
+  ev.preventDefault();
+  const r = retailers.find(x => x.lookup_key === document.getElementById('editLotRetailer').value);
+  if (!r) return;
+  const d = document.getElementById('editLotDate').value;
+  await saveWinnerToCloudflare({
+    id: d === '2026-12-31' ? `${d}-${r.lookup_key}` : d,
+    draw_date: d,
+    lookup_key: r.lookup_key,
+    dsr: r.dsr,
+    retailer_name: r.name,
+    market: r.market,
+    qualified_qty: Number(document.getElementById('editLotQty').value) || 0,
+    prize: document.getElementById('editLotPrize').value.trim(),
+    retailer_photo: document.getElementById('editLotRetPhoto').value.trim(),
+    gift_photo: document.getElementById('editLotGiftPhoto').value.trim(),
+    status: document.getElementById('editLotStatus').value,
+    updated_by: currentUser
+  });
+  document.getElementById('lotteryModal').classList.add('hidden');
+}
+
+function openAddRetailerModal() { document.getElementById('retailerModal').classList.remove('hidden'); }
+
+async function handleSaveRetailer(ev) {
+  ev.preventDefault();
+  const dsr = document.getElementById('retDsr').value;
+  const id = document.getElementById('retId').value.trim() || 'NO-ID';
+  const name = document.getElementById('retName').value.trim();
+  const market = document.getElementById('retMarket').value.trim();
+  const item = {
+    lookup_key: `${name} [${dsr} - ${id}]`,
+    retailer_id: id,
+    dsr,
+    name,
+    market,
+    approved_sold: Number(document.getElementById('retSold').value) || 0,
+    due_amount: Number(document.getElementById('retDue').value) || 0,
+    photo_url: document.getElementById('retPhoto').value.trim()
+  };
+  await fetch(`${API_BASE_URL}/api/lottery/retailers/sync`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ retailers: [item] })
+  });
+  document.getElementById('retailerModal').classList.add('hidden');
+  await syncFromCloudflare();
+}
+
+function getLotteryUrl() {
+  return window.location.origin + '/lottery.html';
+}
+function openRetailerLotteryPage() { window.open(getLotteryUrl(), '_blank'); }
+function copyRetailerLotteryLink() {
+  const url = getLotteryUrl();
+  const ta = document.createElement('textarea');
+  ta.value = url; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); alert('লিংক কপি হয়েছে:
+' + url); } catch (e) { prompt('লিংক কপি করুন:', url); }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>

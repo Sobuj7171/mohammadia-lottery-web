@@ -1,0 +1,12 @@
+name = "mohammadia-lottery-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mohammadia-lottery-db"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[triggers]
+# UTC 17:31 - 17:59 = Asia/Dhaka (BDT +6) রাত 11:31 - 11:59
+crons = ["31,46 17 * * *"]
