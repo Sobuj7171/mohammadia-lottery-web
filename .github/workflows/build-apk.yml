@@ -1,42 +1,112 @@
-name: Build Mohammadia Digital Android APK
+name: Build Mohammadia Digital APK
 
 on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
+workflow_dispatch:
+push:
+branches:
+  - main
 
 jobs:
-  build-android:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+build-flutter-webview-apk:
+runs-on: ubuntu-latest
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+  - name: Setup Java 21
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: "21"
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
+  - name: Setup Flutter SDK
+    uses: subosito/flutter-action@v2
+    with:
+      flutter-version: "3.24.0"
+      channel: "stable"
 
-      - name: Install dependencies & add Android
-        run: |
-          npm install
-          npx cap add android
-          npx cap sync android
+  - name: Ensure Flutter WebView project exists
+    shell: bash
+    run: |
+      if [ ! -f "pubspec.yaml" ]; then
+        flutter create . --org com.mohammadiadigital --project-name mohammadia_portal_app
+      fi
+      flutter pub add webview_flutter
+      mkdir -p lib
+      cat <<'EOF' > lib/main.dart
+      import 'package:flutter/material.dart';
+      import 'package:webview_flutter/webview_flutter.dart';
 
-      - name: Assemble Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+      void main() {
+        WidgetsFlutterBinding.ensureInitialized();
+        runApp(const MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'মোহাম্মাদীয়া ডিজিটাল',
+          home: PortalWebViewPage(),
+        ));
+      }
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Mohammadia-Digital-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+      class PortalWebViewPage extends StatefulWidget {
+        const PortalWebViewPage({super.key});
+        @override
+        State<PortalWebViewPage> createState() => _PortalWebViewPageState();
+      }
+
+      class _PortalWebViewPageState extends State<PortalWebViewPage> {
+        static const String portalUrl = 'https://mohammadia-lottery-web.pages.dev';
+        late final WebViewController _controller;
+
+        Future<void> _loadLiveSite() async {
+          await _controller.clearCache();
+          await _controller.loadRequest(
+            Uri.parse(portalUrl),
+            headers: {
+              'Cache-Control': 'no-cache, no-store, must-revalidate',
+              'Pragma': 'no-cache',
+              'Expires': '0',
+            },
+          );
+        }
+
+        @override
+        void initState() {
+          super.initState();
+          _controller = WebViewController()
+            ..setJavaScriptMode(JavaScriptMode.unrestricted);
+          _loadLiveSite();
+        }
+
+        @override
+        Widget build(BuildContext context) {
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) async {
+              if (didPop) return;
+              if (await _controller.canGoBack()) {
+                await _controller.goBack();
+              }
+            },
+            child: Scaffold(
+              body: SafeArea(
+                child: RefreshIndicator(
+                  onRefresh: _loadLiveSite,
+                  child: WebViewWidget(controller: _controller),
+                ),
+              ),
+            ),
+          );
+        }
+      }
+      EOF
+
+  - name: Install dependencies
+    run: flutter pub get
+
+  - name: Build Android APK
+    run: flutter build apk --debug
+
+  - name: Upload APK artifact
+    uses: actions/upload-artifact@v4
+    with:
+      name: Mohammadia-Digital-Android-APK
+      path: build/app/outputs/flutter-apk/app-debug.apk

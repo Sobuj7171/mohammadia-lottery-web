@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mohammadia Digital — SR Target, Sales & Bijoy Dhamaka Offer Portal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #F1F5F9; color: #0F172A; }
+  .tab-active { background: #1F3A4D; color: #FFFFFF; border-color: #1F3A4D; }
+  .tab-inactive { background: #FFFFFF; color: #334155; border-color: #CBD5E1; }
+  .tab-inactive:hover { background: #F8FAFC; }
+  @media print {
+    body * { visibility: hidden !important; }
+    #printArea, #printArea * { visibility: visible !important; }
+    #printArea { position: fixed; left: 0; top: 0; width: 100%; background: #fff; padding: 20px; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen pb-14">
+
+<!-- LOGIN GATE -->
+<div id="loginGate" class="hidden fixed inset-0 bg-gradient-to-br from-[#132633] via-[#1F3A4D] to-[#2C526B] z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+    <div class="text-center border-b pb-3">
+      <span class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-2.5 py-0.5 rounded">SYMPHONY • বিজয় ধামাকা ২০২৬</span>
+      <h2 class="text-xl font-extrabold text-[#1F3A4D] mt-1">মোহাম্মাদীয়া ডিজিটাল</h2>
+      <p class="text-xs text-slate-500">আপনার নির্ধারিত User ID ও PIN দিয়ে লগইন করুন</p>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-slate-700 mb-1.5">দ্রুত অ্যাকাউন্ট নির্বাচন (1-Tap)</label>
+      <div class="grid grid-cols-2 gap-2" id="gateUserGrid"></div>
+    </div>
+
+    <form onsubmit="handleGateLogin(event)" class="space-y-3 pt-2 border-t">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">User ID</label>
+        <input type="text" id="gateUserId" value="ADMIN" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-extrabold uppercase text-[#1F3A4D]" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">PIN Code</label>
+        <input type="password" id="gatePin" placeholder="PIN লিখুন" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
+      </div>
+      <button type="submit" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2.5 rounded-lg text-sm shadow">
+        🔐 Login to Dashboard
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN PORTAL -->
+<div id="mainPortal" class="hidden">
+  <header class="bg-[#1F3A4D] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="bg-amber-400 text-[#1F3A4D] font-extrabold text-xs px-2 py-0.5 rounded">SYMPHONY</span>
+          <h1 id="headerTitle" class="text-lg sm:text-xl font-bold tracking-tight">মোহাম্মাদীয়া ডিজিটাল</h1>
+        </div>
+        <p id="headerSub" class="text-xs text-slate-300 mt-0.5">বিজয় ধামাকা অফার-২০২৬ • ৩০ ডিসেম্বর ২০২৬ শেষ সময়</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="deadlineBadge" class="text-xs bg-rose-600/90 text-white px-2.5 py-1 rounded-full font-bold">⏰ ৩০ Dec বাকি: -- দিন</span>
+        <button onclick="openClosingModal()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold shadow">📋 Closing</button>
+        <button onclick="exportCSVReport()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-semibold border border-slate-500">⬇ CSV</button>
+        <span id="syncBadge" class="text-xs bg-emerald-600/90 px-2.5 py-1 rounded-full font-semibold">● Ready</span>
+        <button onclick="openPinModal()" id="btnManagePins" class="hidden text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg font-semibold border border-slate-500">🔑 PINs</button>
+        <button onclick="logoutToGate()" class="text-xs bg-amber-400 hover:bg-amber-300 text-[#1F3A4D] px-3 py-1.5 rounded-lg font-extrabold shadow">
+          🚪 <span id="currentUserBadge">USER</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- KPI CARDS -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">Total Target</div>
+        <div id="kpiTarget" class="text-xl font-extrabold text-[#1F3A4D] mt-1">0 Pcs</div>
+        <div id="kpiShops" class="text-[11px] text-slate-400 mt-0.5">0 Retailers</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">Approved Sold</div>
+        <div id="kpiSold" class="text-xl font-extrabold text-emerald-700 mt-1">0 Pcs</div>
+        <div id="kpiPendingQty" class="text-[11px] text-amber-600 font-semibold mt-0.5">Pending: 0 Pcs</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">Remaining Target</div>
+        <div id="kpiRem" class="text-xl font-extrabold text-slate-800 mt-1">0 Pcs</div>
+        <div id="kpiAchPct" class="text-[11px] text-slate-500 mt-0.5">0.0% Achieved</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">Total Sale (৳)</div>
+        <div id="kpiSaleAmt" class="text-xl font-extrabold text-blue-700 mt-1">৳0</div>
+        <div id="kpiCashAmt" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Cash: ৳0</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">Retailer Due (বাকি)</div>
+        <div id="kpiDueAmt" class="text-xl font-extrabold text-rose-600 mt-1">৳0</div>
+        <div id="kpiMaxAge" class="text-[11px] text-rose-500 font-semibold mt-0.5">Max Age: 0d</div>
+      </div>
+      <div class="bg-gradient-to-br from-[#1F3A4D] to-[#2C526B] text-white p-3.5 rounded-xl shadow-sm">
+        <div id="kpiIncLabel" class="text-xs text-amber-300 font-semibold">Incentive</div>
+        <div id="kpiIncAmt" class="text-xl font-extrabold mt-1">৳0</div>
+        <div id="kpiIncSub" class="text-[11px] text-slate-200 mt-0.5">-</div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="flex flex-wrap gap-2">
+      <button onclick="switchTab('entry')" id="tab-entry" class="tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">⚡ Daily Entry</button>
+      <button onclick="switchTab('approvals')" id="tab-approvals" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">
+        🛡️ Approvals &amp; Cash <span id="pendingBadge" class="ml-1 bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button onclick="switchTab('lottery')" id="tab-lottery" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">🎰 ডেইলি রিটেইলার লটারি</button>
+      <button onclick="switchTab('offer')" id="tab-offer" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">🎁 বিজয় ধামাকা ও তেল স্টক</button>
+      <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">📒 Retailers, Due &amp; Age</button>
+      <button onclick="switchTab('incentive')" id="tab-incentive" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">💰 Incentive &amp; Payout</button>
+      <button onclick="switchTab('summary')" id="tab-summary" class="tab-inactive px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border">📊 Summary &amp; Audit</button>
+    </nav>
+
+    <!-- TAB 1: DAILY ENTRY -->
+    <section id="view-entry" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">দৈনিক সেল ও ক্যাশ জমা এন্ট্রি</h2>
+          <p class="text-xs text-slate-500">ডুপ্লিকেট ইনভয়েস ও বকেয়ার অতিরিক্ত ক্যাশ জমার অটোমেটিক সতর্কতা চালু আছে</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="setEntryMode('sale')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1F3A4D] text-white">+ Sale + Cash</button>
+          <button type="button" onclick="setEntryMode('due')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">+ Due Collection Only</button>
+        </div>
+      </div>
+
+      <div id="entryAlertBox" class="hidden rounded-xl border border-rose-300 bg-rose-50 text-rose-900 px-3.5 py-2.5 text-xs font-bold space-y-1"></div>
+
+      <form id="saleForm" onsubmit="handleSaveEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">তারিখ (Date) *</label>
+          <input type="date" id="inpDate" onchange="refreshAutoInvoice()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">SR ফিল্টার</label>
+          <select id="inpSrFilter" onchange="populateRetailerDropdown()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold bg-slate-50">
+            <option value="ALL">All SRs (সব SR)</option>
+            <option value="MILON">MILON</option>
+            <option value="HABIB">HABIB</option>
+            <option value="RANA">RANA</option>
+            <option value="RUHUL">RUHUL</option>
+          </select>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">রিটেইলার নির্বাচন করুন (নাম / বাজার লিখে খুঁজুন) *</label>
+          <input type="text" id="inpSearchShop" oninput="populateRetailerDropdown()" placeholder="দোকানের নাম বা বাজার লিখুন..." class="w-full border border-slate-300 rounded-t-lg px-3 py-1.5 text-xs bg-amber-50/60" />
+          <select id="inpRetailer" onchange="onSelectRetailer()" required class="w-full border border-t-0 border-slate-300 rounded-b-lg px-3 py-2 text-sm font-bold text-[#1F3A4D]"></select>
+        </div>
+
+        <div id="retailerInfoBox" class="sm:col-span-2 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-lg p-3 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <div><span class="text-slate-500">Market:</span> <strong id="infoMarket">-</strong></div>
+          <div><span class="text-slate-500">Owner:</span> <strong id="infoOwner">-</strong></div>
+          <div><span class="text-slate-500">Target / Sold:</span> <strong id="infoTargetSold" class="text-emerald-700">0 / 0 Pcs</strong></div>
+          <div><span class="text-slate-500">Current Due:</span> <strong id="infoDue" class="text-rose-600">৳0</strong></div>
+          <div><span class="text-slate-500">Offer Slab:</span> <strong id="infoOffer" class="text-blue-700">-</strong></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Sale Qty (পিস) *</label>
+          <input type="number" id="inpQty" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Sale Amount (মোট বিল ৳) *</label>
+          <input type="number" id="inpSaleAmt" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Cash / bKash Paid (নগদ জমা ৳) *</label>
+          <input type="number" id="inpCashPaid" min="0" value="0" oninput="updateLiveCalc()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold text-right text-emerald-700" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-slate-700">Invoice / Memo No</label>
+            <span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">AUTO</span>
+          </div>
+          <input type="text" id="inpInvoice" oninput="checkEntryWarnings()" readonly class="w-full border border-blue-300 bg-blue-50/70 rounded-lg px-3 py-2 text-sm font-extrabold text-blue-900" />
+          <label class="inline-flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 cursor-pointer">
+            <input type="checkbox" id="chkManualInv" onchange="toggleManualInvoice()" /> Manual Memo No দিতে চাইলে
+          </label>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">মন্তব্য / নোট (Optional)</label>
+          <input type="text" id="inpNote" placeholder="যেমন: bKash Txn / মডেল বিবরণ..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+
+        <div class="sm:col-span-2 flex flex-wrap items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs">
+          <div>এই এন্ট্রির বাকি: <strong id="calcEntryDue" class="text-rose-600 text-sm">৳0</strong></div>
+          <div>নতুন মোট বাকি: <strong id="calcNewTotalDue" class="text-[#1F3A4D] text-sm">৳0</strong></div>
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2 pt-1">
+          <button type="submit" onclick="window._printAfterSave=false" class="bg-[#1F3A4D] hover:bg-[#162b3a] text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
+            ✅ Save Entry (সেভ করুন)
+          </button>
+          <button type="submit" onclick="window._printAfterSave=true" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-lg text-sm shadow">
+            🖨️ Save &amp; Print Memo
+          </button>
+        </div>
+      </form>
+
+      <div class="pt-4 border-t">
+        <h3 class="text-sm font-bold text-slate-700 mb-2">সাম্প্রতিক এন্ট্রি তালিকা</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-2 text-left">Date</th>
+                <th class="p-2 text-left">Memo No</th>
+                <th class="p-2 text-left">SR</th>
+                <th class="p-2 text-left">Retailer</th>
+                <th class="p-2 text-right">Qty</th>
+                <th class="p-2 text-right">Sale (৳)</th>
+                <th class="p-2 text-right">Paid (৳)</th>
+                <th class="p-2 text-center">Status</th>
+                <th class="p-2 text-center">Memo</th>
+              </tr>
+            </thead>
+            <tbody id="recentEntryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: APPROVALS & CASH HANDOVER -->
+    <section id="view-approvals" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="border-b pb-3">
+        <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">🛡️ অফিস ভেরিফিকেশন (Approvals) ও SR Cash Handover</h2>
+        <p class="text-xs text-slate-500">SR-দের দেওয়া সেল ও ক্যাশ এন্ট্রি অফিস থেকে Approve করার পর ইনসেনটিভ, লটারি ও অফার স্ল্যাবে যুক্ত হবে</p>
+      </div>
+      <div id="cashHandoverGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 mb-2">অপেক্ষমাণ এন্ট্রি (Pending Verification)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-[#1F3A4D] text-white">
+                <th class="p-2 text-left">Date</th>
+                <th class="p-2 text-left">Memo</th>
+                <th class="p-2 text-left">SR</th>
+                <th class="p-2 text-left">Retailer</th>
+                <th class="p-2 text-right">Qty</th>
+                <th class="p-2 text-right">Bill (৳)</th>
+                <th class="p-2 text-right">Cash (৳)</th>
+                <th class="p-2 text-left">Entered By</th>
+                <th class="p-2 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="pendingTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DAILY RETAILER LOTTERY + GIFT POOL + 31 DEC 4-TIER DRAW + SR DELIVERY -->
+    <section id="view-lottery" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#1F3A4D]">🎰 ডেইলি রিটেইলার লটারি ক্যাম্পেইন</h2>
+          <p class="text-xs text-slate-500">রেগুলার: ≥5 Pcs Approved (মাসে ১ বার) • রাত ১১:৩০-এ Admin না করলে ১১:৩১–১১:৫৯ অটো ড্র • ৩১ Dec: ২৫/৪৫/৯০/১৮০ পিস স্ল্যাবে Due=৳0 থাকা ৪ জন</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openDec31GiftUploadModal()" id="btnSetDec31Gifts" class="hidden bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
+            🖼️ 31 Dec গিফট ছবি
+          </button>
+          <button type="button" onclick="openRetailerLotteryPage()" class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
+            🌐 Open Retailer Page
+          </button>
+          <button type="button" onclick="copyRetailerLotteryLink()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow">
+            🔗 Copy Retailer Link
+          </button>
+        </div>
+      </div>
+
+      <div id="adminLotteryControls" class="hidden bg-amber-50/70 border border-amber-300 rounded-xl p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-amber-950">👑 Admin Gift Pool, Auto Day Schedule &amp; 31 Dec 4-Tier Draw</div>
+          <div id="lotEligibleSummary" class="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full">Eligible (≥5 Pcs): 0 দোকান</div>
+        </div>
+
+        <!-- Gift Item + Qty Add Form -->
+        <form onsubmit="handleAddLotteryGiftItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs bg-white p-2.5 rounded-lg border border-amber-200">
+          <div>
+            <label class="block font-bold mb-1">Gift Item Name *</label>
+            <input type="text" id="newGiftName" placeholder="যেমন: রাইস কুকার / ৫L তেল" required class="w-full border rounded-lg px-2.5 py-1.5" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Qty (কয়টি গিফট) *</label>
+            <input type="number" id="newGiftQty" min="1" value="5" required class="w-full border rounded-lg px-2.5 py-1.5 font-bold text-right" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Gift Photo (Upload / URL)</label>
+            <input type="file" accept="image/*" onchange="handleImageUpload(this, 'newGiftPhoto', 'newGiftPrev')" class="w-full text-[11px] mb-0.5" />
+            <input type="text" id="newGiftPhoto" placeholder="https://... অথবা আপলোড" class="w-full border rounded-lg px-2 py-1" />
+            <img id="newGiftPrev" class="hidden w-10 h-10 rounded object-cover border mt-1" alt="Preview" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2 rounded-lg shadow">
+              + Add Gift Item
+            </button>
+          </div>
+        </form>
+
+        <!-- Gift Items Chips -->
+        <div id="lotteryGiftItemsList" class="flex flex-wrap gap-2 text-xs"></div>
+
+        <!-- Draw Controls + 31 Dec 4-Tier Exclusive Button -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs pt-1">
+          <div>
+            <label class="block font-bold mb-1">Schedule Start Date</label>
+            <input type="date" id="lotScheduleStart" value="2026-12-07" onchange="onChangeLotDrawDate()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Draw Date *</label>
+            <input type="date" id="lotDrawDate" onchange="onChangeLotDrawDate()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Gift / Prize (Auto / Select)</label>
+            <select id="lotPrizeSelect" onchange="onSelectLotPrizeDropdown()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-bold bg-white mb-1"></select>
+            <input type="text" id="lotPrizeInput" value="ডিসেম্বর ধামাকা লটারি গিফট" class="w-full border border-slate-300 rounded-lg px-2 py-1 bg-white" />
+            <input type="hidden" id="lotGiftPhotoInput" />
+          </div>
+          <div class="flex items-end">
+            <button type="button" onclick="drawDailyLotteryWinner()" class="w-full bg-[#1F3A4D] hover:bg-[#152836] text-white font-bold py-2 rounded-lg shadow">
+              🎲 Auto Draw (1)
+            </button>
+          </div>
+          <div class="flex items-end">
+            <button type="button" onclick="openLotteryEditModal(-1)" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-2 rounded-lg shadow">
+              ✍️ Manual Pick
+            </button>
+          </div>
+          <div class="flex items-end">
+            <button type="button" onclick="drawDec31ExclusiveFourWinners()" class="w-full bg-rose-700 hover:bg-rose-600 text-white font-bold py-2 rounded-lg shadow">
+              👑 31 Dec 4-Tier (Due=0)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="bg-[#1F3A4D] text-white">
+              <th class="p-2 text-left">Date</th>
+              <th class="p-2 text-left">Winner Retailer &amp; Photo</th>
+              <th class="p-2 text-left">SR</th>
+              <th class="p-2 text-right">Approved Qty</th>
+              <th class="p-2 text-left">Gift &amp; Delivery Proof</th>
+              <th class="p-2 text-center">Status</th>
+              <th class="p-2 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminLotteryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: BIJOY DHAMAKA OFFER 2026 + SOYBEAN OIL STOCK + GIFT SLAB PHOTOS -->
+    <section id="view-offer" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="bg-gradient-to-r from-emerald-900 via-teal-800 to-[#1F3A4D] text-white rounded-xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-extrabold text-amber-300">🎁 SYMPHONY বিজয় ধামাকা অফার-২০২৬ (সয়াবিন তেল গিফট ও স্টক)</h2>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openOfferGiftPhotoModal()" id="btnSetOfferPhotos" class="hidden bg-white text-[#1F3A4D] hover:bg-slate-100 text-xs font-extrabold px-3 py-1 rounded-lg">🖼️ গিফট ছবি সেট করুন</button>
+            <button onclick="updateOilStock()" id="btnSetOilStock" class="hidden bg-amber-400 hover:bg-amber-300 text-[#1F3A4D] text-xs font-extrabold px-3 py-1 rounded-lg">🛢️ তেল স্টক সেট করুন</button>
+          </div>
+        </div>
+        <div id="offerSlabGallery" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 text-xs"></div>
+        <p id="deadlineAlertBanner" class="text-xs text-amber-200 font-semibold mt-2.5">শর্তাবলি: সর্বোচ্চ ২টি ইনভয়েসে লিফটিং • ৩০ ডিসেম্বর ২০২৬-এর মধ্যে সম্পূর্ণ মূল্য পরিশোধ (Due = ৳0) সাপেক্ষে গিফট প্রযোজ্য।</p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+          <div class="text-blue-900 font-bold">মোট স্ল্যাব তেল (Eligible)</div>
+          <div id="oilTotalEligible" class="text-lg font-extrabold text-blue-800 mt-0.5">0 L</div>
+          <div class="text-[11px] text-blue-700">স্ল্যাব অর্জনকারী দোকানের মোট তেল</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <div class="text-emerald-900 font-bold">ডেলিভারি হয়েছে (Delivered)</div>
+          <div id="oilDelivered" class="text-lg font-extrabold text-emerald-700 mt-0.5">0 L</div>
+          <div class="text-[11px] text-emerald-700">হস্তান্তরকৃত সয়াবিন তেল</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+          <div class="text-rose-900 font-bold">বকেয়া হোল্ড (Due Hold)</div>
+          <div id="oilDueHold" class="text-lg font-extrabold text-rose-700 mt-0.5">0 L</div>
+          <div class="text-[11px] text-rose-700">৩০ Dec-এর আগে টাকা বাকি থাকায় হোল্ড</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-3">
+          <div class="text-amber-950 font-bold">অবশিষ্ট তেল স্টক (Stock)</div>
+          <div id="oilStockLeft" class="text-lg font-extrabold text-[#1F3A4D] mt-0.5">0 L</div>
+          <div id="oilStockNote" class="text-[11px] text-amber-800">Stock: 0 L • Ready Gift: 0 L</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 items-center">
+        <button onclick="setOfferFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1F3A4D] text-white">সব দোকান</button>
+        <button onclick="setOfferFilter('GIFT_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900">🎁 Gift Pending (Ready)</button>
+        <button onclick="setOfferFilter('DUE_PENDING')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-900">⚠️ Due Pending (৩০ Dec Priority)</button>
+        <button onclick="setOfferFilter('DELIVERED')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-900">✅ Delivered</button>
+        <button onclick="setOfferFilter('NEAR_SLAB')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">🔥 Near Slab (≤5 Pcs বাকি)</button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="bg-[#1F3A4D] text-white">
+              <th class="p-2 text-left">SR</th>
+              <th class="p-2 text-left">Retailer &amp; Market</th>
+              <th class="p-2 text-right">Approved Sold</th>
+              <th class="p-2 text-center">Invoices (Max 2)</th>
+              <th class="p-2 text-right">Due (৳)</th>
+              <th class="p-2 text-left">Eligible Gift</th>
+              <th class="p-2 text-center">Offer Status</th>
+              <th class="p-2 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="offerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: RETAILER LEDGER, DUE AGE, PHOTO URL & ZERO-SALE -->
+    <section id="view-ledger" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">📒 রিটেইলার লেজার, টার্গেট, ছবি ও বকেয়ার বয়স</h2>
+          <p class="text-xs text-slate-500">Admin চাইলে নতুন রিটেইলার যোগ, টার্গেট এডিট এবং রিটেইলারের ছবি আপলোড করতে পারবেন</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openRetailerModal(null)" id="btnAddRetailer" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">
+            + Add Retailer
+          </button>
+          <input type="text" id="ledgerSearch" oninput="renderLedger()" placeholder="দোকান / বাজার / SR খুঁজুন..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 px-3 py-1.5 rounded-lg cursor-pointer">
+            <input type="checkbox" id="chkOnlyDue" onchange="renderLedger()" /> শুধু বাকি (Has Due)
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg cursor-pointer">
+            <input type="checkbox" id="chkZeroSale" onchange="renderLedger()" /> 0 Sold (Zero Sale)
+          </label>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="bg-[#1F3A4D] text-white">
+              <th class="p-2 text-left">SR</th>
+              <th class="p-2 text-left">Retailer Name</th>
+              <th class="p-2 text-left">Market &amp; bKash</th>
+              <th class="p-2 text-right">Target</th>
+              <th class="p-2 text-right">Sold</th>
+              <th class="p-2 text-right">Due (৳)</th>
+              <th class="p-2 text-center">Due Age</th>
+              <th class="p-2 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 6: INCENTIVE, PAYOUT HISTORY & MONTH ARCHIVE -->
+    <section id="view-incentive" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <h2 id="incTitle" class="text-base sm:text-lg font-bold text-[#1F3A4D]">💰 ইনসেনটিভ ও পেমেন্ট লেজার</h2>
+          <p class="text-xs text-slate-500">অর্জিত ইনসেনটিভ, পরিশোধিত টাকা (Paid) ও নিট পাওনা (Net Payable) হিসাব</p>
+        </div>
+        <button onclick="handleMonthArchive()" id="btnArchiveMonth" class="hidden bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+          📦 Month-End Archive &amp; Reset
+        </button>
+      </div>
+
+      <div id="managerIncentiveSection" class="hidden space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">👑 ম্যানেজমেন্ট ইনসেনটিভ (টোটাল কোম্পানি সেলসের ওপর প্রতি পিসে ৳০.৩০ পয়সা)</h3>
+        <div id="managerIncentiveCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="srIncentiveSection" class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">🚴 SR-Wise ইনসেনটিভ (প্রতি পিস বিক্রয়ে ৳২.০০ টাকা)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-[#1F3A4D] text-white">
+                <th class="p-2 text-left">Name</th>
+                <th class="p-2 text-right">Approved Sold</th>
+                <th class="p-2 text-right">Earned (৳)</th>
+                <th class="p-2 text-right">Paid (৳)</th>
+                <th class="p-2 text-right">Net Payable (৳)</th>
+                <th class="p-2 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="incentiveLedgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t">
+        <h3 class="text-sm font-bold text-slate-800 mb-2">ইনসেনটিভ পেমেন্ট হিস্ট্রি</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-2 text-left">Date</th>
+                <th class="p-2 text-left">Recipient</th>
+                <th class="p-2 text-right">Paid Amount (৳)</th>
+                <th class="p-2 text-left">Paid By</th>
+                <th class="p-2 text-left">Note</th>
+              </tr>
+            </thead>
+            <tbody id="payoutHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: SR SUMMARY, LEADERBOARD, DUE RECOVERY & AUDIT LOG -->
+    <section id="view-summary" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+        <h2 class="text-base sm:text-lg font-bold text-[#1F3A4D]">📊 পারফরম্যান্স সামারি, লিডারবোর্ড ও ডেইলি ক্লোজিং</h2>
+        <button onclick="openClosingModal()" class="bg-[#1F3A4D] hover:bg-[#152836] text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+          📋 Daily Closing Copy / WhatsApp
+        </button>
+      </div>
+      <div id="srSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-[#1F3A4D]">🏅 SR পারফরম্যান্স লিডারবোর্ড (Target % &amp; Collection)</h3>
+          <div id="srLeaderboardBox" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="border border-rose-200 rounded-xl p-4 bg-rose-50/50 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-rose-900">⚠️ স্ল্যাব পূর্ণ কিন্তু বকেয়া আছে (৩০ Dec Due Recovery)</h3>
+          <div id="dueRecoveryListBox" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+
+      <div id="auditSection" class="hidden pt-4 border-t space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">🕵️ Admin Audit Log</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b">
+                <th class="p-2 text-left">Time</th>
+                <th class="p-2 text-left">User</th>
+                <th class="p-2 text-left">Action</th>
+                <th class="p-2 text-left">Target</th>
+                <th class="p-2 text-left">Details</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- LIVE LOTTERY SPINNER MODAL -->
+<div id="lotterySpinnerModal" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
+  <div class="bg-gradient-to-br from-[#1F3A4D] via-teal-900 to-emerald-950 text-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border-2 border-amber-400 shadow-2xl">
+    <div class="inline-block bg-amber-400 text-[#1F3A4D] font-extrabold text-[11px] px-3 py-1 rounded-full">🎰 LIVE LOTTERY DRAW</div>
+    <h3 id="spinnerTitle" class="text-lg font-extrabold text-amber-300">বিজয়ী নির্বাচন চলছে...</h3>
+    <div class="bg-white/10 border border-white/20 rounded-2xl py-6 px-4 space-y-1">
+      <div id="spinnerShopName" class="text-2xl font-extrabold text-white tracking-wide">---</div>
+      <div id="spinnerShopMeta" class="text-xs text-emerald-200 font-semibold">---</div>
+    </div>
+    <div id="spinnerGiftText" class="text-xs text-amber-100 font-bold">🎁 ---</div>
+  </div>
+</div>
+
+<!-- SR / ADMIN GIFT DELIVERY & PHOTO PROOF MODAL -->
+<div id="srDeliveryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">📦 গিফট ডেলিভারি ও রিটেইলার ছবি আপলোড</h3>
+      <button onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <form onsubmit="handleConfirmGiftDelivery(event)" class="space-y-3 text-xs">
+      <input type="hidden" id="delivLotIdx" />
+      <div id="delivWinnerSummary" class="bg-slate-50 border rounded-xl p-3 font-bold text-[#1F3A4D]"></div>
+      <div>
+        <label class="block font-bold mb-1">রিটেইলারের সাথে গিফট ডেলিভারির ছবি (Upload / URL) *</label>
+        <input type="file" id="delivPhotoFile" accept="image/*" capture="environment" onchange="handleImageUpload(this, 'delivPhotoUrl', 'delivPhotoPrev')" class="w-full text-[11px] mb-1" />
+        <input type="text" id="delivPhotoUrl" placeholder="https://... অথবা ক্যামেরা/গ্যালারি থেকে ছবি দিন" class="w-full border rounded-lg px-2.5 py-2" />
+        <img id="delivPhotoPrev" class="hidden w-24 h-24 rounded-xl object-cover border mt-2" alt="Delivery Proof" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('srDeliveryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-bold">✅ Mark Delivered</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 31 DEC EXCLUSIVE 4-SLAB GIFT PHOTO UPLOAD MODAL -->
+<div id="dec31GiftModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">👑 ৩১ ডিসেম্বর এক্সক্লুসিভ লটারি গিফট ও ছবি (স্ল্যাব অনুযায়ী)</h3>
+      <button onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <p class="text-[11px] text-rose-700 font-bold">এই গিফট ও ছবিগুলো রিটেইলার লটারি ড্যাশবোর্ডের একদম উপরে শো করবে (শর্ত: Due = ৳0)।</p>
+    <form onsubmit="handleSaveDec31Gifts(event)" class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
+      <div class="border rounded-xl p-2.5 bg-amber-50/50 space-y-1.5">
+        <label class="font-extrabold text-[#1F3A4D] block">৪র্থ স্ল্যাব (১৮০ পিস) — ১ জন বিজয়ী</label>
+        <input type="text" id="dec31Name180" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo180', 'dec31Prev180')" class="w-full text-[11px]" />
+        <input type="text" id="dec31Photo180" placeholder="https://... অথবা গিফটের ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="dec31Prev180" class="hidden w-16 h-16 rounded-lg object-cover border" alt="180 Pcs Gift" />
+      </div>
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-extrabold text-[#1F3A4D] block">৩য় স্ল্যাব (৯০ পিস) — ১ জন বিজয়ী</label>
+        <input type="text" id="dec31Name90" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo90', 'dec31Prev90')" class="w-full text-[11px]" />
+        <input type="text" id="dec31Photo90" placeholder="https://... অথবা গিফটের ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="dec31Prev90" class="hidden w-16 h-16 rounded-lg object-cover border" alt="90 Pcs Gift" />
+      </div>
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-extrabold text-[#1F3A4D] block">২য় স্ল্যাব (৪৫ পিস) — ১ জন বিজয়ী</label>
+        <input type="text" id="dec31Name45" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo45', 'dec31Prev45')" class="w-full text-[11px]" />
+        <input type="text" id="dec31Photo45" placeholder="https://... অথবা গিফটের ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="dec31Prev45" class="hidden w-16 h-16 rounded-lg object-cover border" alt="45 Pcs Gift" />
+      </div>
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-extrabold text-[#1F3A4D] block">১ম স্ল্যাব (২৫ পিস) — ১ জন বিজয়ী</label>
+        <input type="text" id="dec31Name25" required class="w-full border rounded px-2.5 py-1.5 font-bold bg-white" />
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'dec31Photo25', 'dec31Prev25')" class="w-full text-[11px]" />
+        <input type="text" id="dec31Photo25" placeholder="https://... অথবা গিফটের ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="dec31Prev25" class="hidden w-16 h-16 rounded-lg object-cover border" alt="25 Pcs Gift" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('dec31GiftModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save &amp; Publish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN LOTTERY EDIT / MANUAL SELECT MODAL -->
+<div id="lotteryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">🎰 লটারি বিজয়ী ও ছবি সেট/এডিট করুন</h3>
+      <button onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <form onsubmit="handleSaveLotteryEdit(event)" class="space-y-2.5 text-xs max-h-[80vh] overflow-y-auto pr-1">
+      <input type="hidden" id="editLotIdx" />
+      <input type="hidden" id="editLotTier" />
+      <div>
+        <label class="block font-bold mb-1">Draw Date *</label>
+        <input type="date" id="editLotDate" required class="w-full border rounded-lg px-2.5 py-2 font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold mb-1">বিজয়ী রিটেইলার নির্বাচন করুন *</label>
+        <select id="editLotRetailer" onchange="onPickEditLotRetailer()" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-[#1F3A4D]"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">Approved Sold (Pcs)</label>
+          <input type="number" id="editLotQty" min="0" required class="w-full border rounded-lg px-2.5 py-2 font-bold text-right" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Status</label>
+          <select id="editLotStatus" class="w-full border rounded-lg px-2.5 py-2 font-bold">
+            <option value="Selected">Selected</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Gift / Prize Name *</label>
+        <input type="text" id="editLotPrize" required class="w-full border rounded-lg px-2.5 py-2 font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Retailer Photo (Upload / URL)</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'editLotRetPhoto', 'editLotRetPreview')" class="w-full text-[11px] mb-1" />
+        <input type="text" id="editLotRetPhoto" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded-lg px-2.5 py-2" />
+        <img id="editLotRetPreview" class="hidden w-14 h-14 rounded-lg object-cover border mt-1" alt="Retailer Preview" />
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Gift Photo (Upload / URL)</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'editLotGiftPhoto', 'editLotGiftPreview')" class="w-full text-[11px] mb-1" />
+        <input type="text" id="editLotGiftPhoto" placeholder="https://... অথবা গিফটের ছবি আপলোড করুন" class="w-full border rounded-lg px-2.5 py-2" />
+        <img id="editLotGiftPreview" class="hidden w-14 h-14 rounded-lg object-cover border mt-1" alt="Gift Preview" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('lotteryModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Winner</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- OFFER SLAB GIFT PHOTO UPLOAD MODAL -->
+<div id="offerPhotoModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">🖼️ বিজয় ধামাকা অফার — স্ল্যাব গিফট ছবি আপলোড</h3>
+      <button onclick="document.getElementById('offerPhotoModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <form onsubmit="saveOfferSlabPhotos(event)" class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-bold text-[#1F3A4D] block">১ম স্ল্যাব (২৫ পিস) — ৫ লিটার সয়াবিন তেল</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'slabPhoto5', 'slabPrev5')" class="w-full text-[11px]" />
+        <input type="text" id="slabPhoto5" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="slabPrev5" class="hidden w-14 h-14 rounded-lg object-cover border" alt="5L Preview" />
+      </div>
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-bold text-[#1F3A4D] block">২য় স্ল্যাব (৪৫ পিস) — ১০ লিটার সয়াবিন তেল</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'slabPhoto10', 'slabPrev10')" class="w-full text-[11px]" />
+        <input type="text" id="slabPhoto10" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="slabPrev10" class="hidden w-14 h-14 rounded-lg object-cover border" alt="10L Preview" />
+      </div>
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-bold text-[#1F3A4D] block">৩য় স্ল্যাব (৯০ পিস) — ২০ লিটার সয়াবিন তেল</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'slabPhoto20', 'slabPrev20')" class="w-full text-[11px]" />
+        <input type="text" id="slabPhoto20" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="slabPrev20" class="hidden w-14 h-14 rounded-lg object-cover border" alt="20L Preview" />
+      </div>
+      <div class="border rounded-xl p-2.5 bg-slate-50 space-y-1.5">
+        <label class="font-bold text-[#1F3A4D] block">৪র্থ স্ল্যাব (১৮০ পিস) — ৪০ লিটার সয়াবিন তেল</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'slabPhoto40', 'slabPrev40')" class="w-full text-[11px]" />
+        <input type="text" id="slabPhoto40" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded px-2.5 py-1.5 bg-white" />
+        <img id="slabPrev40" class="hidden w-14 h-14 rounded-lg object-cover border" alt="40L Preview" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('offerPhotoModal').classList.add('hidden')" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Gift Photos</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD / EDIT RETAILER MODAL -->
+<div id="retailerModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 id="retailerModalTitle" class="font-bold text-base text-[#1F3A4D]">রিটেইলার ও টার্গেট এডিট</h3>
+      <button onclick="closeRetailerModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+    </div>
+    <form onsubmit="handleSaveRetailer(event)" class="space-y-2.5 text-xs max-h-[80vh] overflow-y-auto pr-1">
+      <input type="hidden" id="retRowIndex" />
+      <input type="hidden" id="retSl" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">DSR / SR *</label>
+          <select id="retDsr" required class="w-full border rounded-lg px-2.5 py-2 font-bold">
+            <option value="MILON">MILON</option>
+            <option value="HABIB">HABIB</option>
+            <option value="RANA">RANA</option>
+            <option value="RUHUL">RUHUL</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Retailer ID</label>
+          <input type="text" id="retCode" placeholder="যেমন: RET-51999" class="w-full border rounded-lg px-2.5 py-2" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Retailer Name *</label>
+        <input type="text" id="retName" required class="w-full border rounded-lg px-2.5 py-2 font-bold" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">Market Name *</label>
+          <input type="text" id="retMarket" required class="w-full border rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Target (Pcs) *</label>
+          <input type="number" id="retTarget" min="0" required class="w-full border rounded-lg px-2.5 py-2 font-extrabold text-right text-[#1F3A4D]" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold mb-1">Owner Name</label>
+          <input type="text" id="retOwner" class="w-full border rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold mb-1">bKash Number</label>
+          <input type="text" id="retBkash" placeholder="017XXXXXXXX" class="w-full border rounded-lg px-2.5 py-2" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold mb-1">Retailer Photo (Upload / URL)</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(this, 'retPhotoUrl', 'retPhotoPreview')" class="w-full text-[11px] mb-1" />
+        <input type="text" id="retPhotoUrl" placeholder="https://... অথবা ছবি আপলোড করুন" class="w-full border rounded-lg px-2.5 py-2" />
+        <img id="retPhotoPreview" class="hidden w-14 h-14 rounded-lg object-cover border mt-1" alt="Retailer Preview" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeRetailerModal()" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-[#1F3A4D] text-white rounded-lg font-bold">💾 Save Retailer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DAILY CLOSING SUMMARY MODAL -->
+<div id="closingModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">📋 ডেইলি ক্লোজিং সামারি</h3>
+      <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border">
+      <label class="font-bold text-slate-700 flex items-center gap-2">
+        <span>তারিখ:</span>
+        <input type="date" id="closingDate" onchange="renderClosingText()" class="border border-slate-300 rounded px-2 py-1 font-bold bg-white" />
+      </label>
+      <label class="font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer">
+        <input type="checkbox" id="closingCumulative" onchange="renderClosingText()" checked /> Cumulative (মোট Approved)
+      </label>
+    </div>
+    <textarea id="closingTextArea" rows="11" readonly class="w-full border border-slate-300 rounded-xl p-3 text-xs font-mono bg-slate-50 text-slate-800"></textarea>
+    <div class="flex flex-wrap gap-2">
+      <button onclick="copyClosingText()" class="flex-1 bg-[#1F3A4D] text-white font-bold py-2 rounded-lg text-xs">📋 Copy Summary</button>
+      <button onclick="shareClosingWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp Share</button>
+      <button onclick="document.getElementById('closingModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN MANAGER MODAL -->
+<div id="pinModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="font-bold text-base text-[#1F3A4D]">🔑 Admin ও SR লগইন ID / PIN ম্যানেজার</h3>
+      <button onclick="document.getElementById('pinModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+    </div>
+    <div id="pinListContainer" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
+  </div>
+</div>
+
+<!-- MEMO PRINT / WHATSAPP MODAL -->
+<div id="memoModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div id="printArea" class="border border-slate-300 rounded-xl p-4 space-y-2 text-xs">
+      <div class="text-center border-b pb-2">
+        <div class="font-extrabold text-base text-[#1F3A4D]">মোহাম্মাদীয়া ডিজিটাল</div>
+        <div class="text-[11px] text-slate-500">পরিবেশক: সিম্ফনি মোবাইল • বিজয় ধামাকা অফার-২০২৬</div>
+      </div>
+      <div id="memoContent" class="space-y-1.5 pt-1"></div>
+    </div>
+    <div class="flex gap-2 no-print">
+      <button onclick="window.print()" class="flex-1 bg-[#1F3A4D] text-white font-bold py-2 rounded-lg text-xs">🖨️ Print Memo</button>
+      <button onclick="shareMemoWhatsApp()" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs">📲 WhatsApp Share</button>
+      <button onclick="document.getElementById('memoModal').classList.add('hidden')" class="px-3 py-2 bg-slate-200 rounded-lg text-xs font-bold">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_USERS = {
+  'ADMIN':    { role: 'ADMIN', dsr: 'ALL',   pin: '1234', label: 'Main Admin' },
+  'MAMUN':    { role: 'ADMIN', dsr: 'ALL',   pin: '5555', label: 'Mamun (Admin)' },
+  'CHANDAN':  { role: 'ADMIN', dsr: 'ALL',   pin: '6666', label: 'Chandan (Admin)' },
+  'SR-MILON': { role: 'SR',    dsr: 'MILON', pin: '1111', label: 'MILON (SR)' },
+  'SR-HABIB': { role: 'SR',    dsr: 'HABIB', pin: '2222', label: 'HABIB (SR)' },
+  'SR-RANA':  { role: 'SR',    dsr: 'RANA',  pin: '3333', label: 'RANA (SR)' },
+  'SR-RUHUL': { role: 'SR',    dsr: 'RUHUL', pin: '4444', label: 'RUHUL (SR)' }
+};
+
+
+const CF_API = 'https://mohammadia-lottery-api.nuruzzaman7171.workers.dev';
+const LOTTERY_EXEC_BASE_URL = 'https://mohammadia-lottery-api.nuruzzaman7171.workers.dev';
+const SEED_RETAILERS = [
+  {id:"RET-45982",dsr:"MILON",name:"City Watch (Satkhira)",market:"Satkhira Sadar",owner:"Mr. Tanvir (Baba)",bkash:"01316336092",target:95,photoUrl:"",lookupKey:"City Watch (Satkhira) [MILON - RET-45982]"},{id:"RET-47984",dsr:"MILON",name:"MT Telecom",market:"Satkhira Sadar",owner:"Md Masum Hasan",bkash:"01646584280",target:45,photoUrl:"",lookupKey:"MT Telecom [MILON - RET-47984]"},{id:"RET-39228",dsr:"MILON",name:"Shipon Telecom",market:"Tufan company more",owner:"Md. Zubair",bkash:"01704759858",target:45,photoUrl:"",lookupKey:"Shipon Telecom [MILON - RET-39228]"},{id:"RET-32649",dsr:"MILON",name:"Kothia Telecom",market:"Khulna Road Mor",owner:"Mr. Seraj",bkash:"01711267788",target:45,photoUrl:"",lookupKey:"Kothia Telecom [MILON - RET-32649]"},{id:"RET-42521",dsr:"MILON",name:"GPCF Satkhira",market:"Abulkashem Road",owner:"Nasima khatun",bkash:"01711299744",target:45,photoUrl:"",lookupKey:"GPCF Satkhira [MILON - RET-42521]"},{id:"RET-39759",dsr:"MILON",name:"Mim Telecom",market:"New Market Satkhira Sadar",owner:"Mr. Mohim",bkash:"01712979905",target:25,photoUrl:"",lookupKey:"Mim Telecom [MILON - RET-39759]"},{id:"RET-07201",dsr:"MILON",name:"Alamain Mobile Center",market:"Khulna Road More",owner:"Mr.Mazbah",bkash:"01716463899",target:25,photoUrl:"",lookupKey:"Alamain Mobile Center [MILON - RET-07201]"},{id:"RET-46274",dsr:"MILON",name:"Alif Telecom (Satkhira Sadar)",market:"Satkhira Sadar",owner:"Md. Faruk Hossain",bkash:"01717417011",target:45,photoUrl:"",lookupKey:"Alif Telecom (Satkhira Sadar) [MILON - RET-46274]"},{id:"RET-07200",dsr:"MILON",name:"Mobile Link",market:"Khulna Road More",owner:"Mr.Mithu",bkash:"01780732673",target:45,photoUrl:"",lookupKey:"Mobile Link [MILON - RET-07200]"},{id:"RET-45980",dsr:"MILON",name:"Mohammadia Telecom (Sat.Sadar)",market:"Satkhira Sadar",owner:"Md. Ashik",bkash:"01303244903",target:25,photoUrl:"",lookupKey:"Mohammadia Telecom (Sat.Sadar) [MILON - RET-45980]"},{id:"RET-07190",dsr:"MILON",name:"Mobile Bazar",market:"Tufan More",owner:"Mr.Asraful haque",bkash:"01310292931",target:200,photoUrl:"",lookupKey:"Mobile Bazar [MILON - RET-07190]"},{id:"RET-07214",dsr:"MILON",name:"Bulbul Telecom",market:"New Market More",owner:"Mr.Bulbul",bkash:"01719200244",target:25,photoUrl:"",lookupKey:"Bulbul Telecom [MILON - RET-07214]"},{id:"RET-48599",dsr:"MILON",name:"Mobile Hospital (Sat:Sadar)",market:"Satkhira",owner:"Abuzar Islam",bkash:"01719723774",target:45,photoUrl:"",lookupKey:"Mobile Hospital (Sat:Sadar) [MILON - RET-48599]"},{id:"RET-49052",dsr:"MILON",name:"AT Mobile Store (Satkhira)",market:"Satkhira",owner:"Md Yasin Azad Babu",bkash:"01719837668",target:120,photoUrl:"",lookupKey:"AT Mobile Store (Satkhira) [MILON - RET-49052]"},{id:"RET-34307",dsr:"MILON",name:"Toma Watch & Mobile Corner",market:"Tufan Com. More",owner:"Mr. Tanay",bkash:"01716463194",target:120,photoUrl:"",lookupKey:"Toma Watch & Mobile Corner [MILON - RET-34307]"},{id:"RET-45981",dsr:"MILON",name:"Mobile Store (Sat.Sadar)",market:"Satkhira Sadar",owner:"Mr. Gourango",bkash:"01732474570",target:45,photoUrl:"",lookupKey:"Mobile Store (Sat.Sadar) [MILON - RET-45981]"},{id:"RET-34306",dsr:"MILON",name:"RK Telecom",market:"Tufan Com. More",owner:"Mr. Gobindo Sadhu",bkash:"01716569884",target:95,photoUrl:"",lookupKey:"RK Telecom [MILON - RET-34306]"},{id:"RET-33505",dsr:"MILON",name:"Shimul Mobile",market:"Songita Mor Satkhria",owner:"Mr. Shimul",bkash:"01735287644",target:95,photoUrl:"",lookupKey:"Shimul Mobile [MILON - RET-33505]"},{id:"RET-49716",dsr:"MILON",name:"Mugdho Telecom",market:"Tufan Company More Satkhira",owner:"Md. Mostafijur Rahman",bkash:"01743617619",target:25,photoUrl:"",lookupKey:"Mugdho Telecom [MILON - RET-49716]"},{id:"RET-48091",dsr:"MILON",name:"IN TIME TELECOM (Satkhira)",market:"Satkhira",owner:"Abdul Al Mamun Shohag",bkash:"01746156572",target:45,photoUrl:"",lookupKey:"IN TIME TELECOM (Satkhira) [MILON - RET-48091]"},{id:"RET-25288",dsr:"MILON",name:"Mobile One",market:"Naher plaza",owner:"Md.Amenur",bkash:"01401943540",target:45,photoUrl:"",lookupKey:"Mobile One [MILON - RET-25288]"},{id:"RET-48986",dsr:"MILON",name:"Feroj Mobile Shop (Satkhira)",market:"Satkhira",owner:"Md Shahinur Rahman",bkash:"01755947218",target:25,photoUrl:"",lookupKey:"Feroj Mobile Shop (Satkhira) [MILON - RET-48986]"},{id:"RET-07186",dsr:"MILON",name:"Mobile Plus",market:"Tufan More",owner:"Mr.Ripon",bkash:"01774999000",target:25,photoUrl:"",lookupKey:"Mobile Plus [MILON - RET-07186]"},{id:"RET-49338",dsr:"MILON",name:"Give and Take (Satkhira)",market:"Satkhira",owner:"Mr. Mehedi",bkash:"01833832879",target:45,photoUrl:"",lookupKey:"Give and Take (Satkhira) [MILON - RET-49338]"},{id:"RET-40895",dsr:"MILON",name:"Mobile Square (New Market More)",market:"New Market More",owner:"Mr.Zakir Hossain",bkash:"01712523243",target:25,photoUrl:"",lookupKey:"Mobile Square (New Market More) [MILON - RET-40895]"},{id:"RET-49831",dsr:"MILON",name:"Mobile Zone (Satkhira)",market:"Satkhira",owner:"Mr. Elias Hossain",bkash:"01923344664",target:25,photoUrl:"",lookupKey:"Mobile Zone (Satkhira) [MILON - RET-49831]"},{id:"RET-47673",dsr:"MILON",name:"Mobile Gallery",market:"Satkhira Sadar",owner:"MD. Aliyul Islam",bkash:"01754505036",target:95,photoUrl:"",lookupKey:"Mobile Gallery [MILON - RET-47673]"},{id:"RET-49335",dsr:"MILON",name:"Net Telecom (Satkhira)",market:"Satkhira",owner:"Mr. Mostakin",bkash:"01965529190",target:45,photoUrl:"",lookupKey:"Net Telecom (Satkhira) [MILON - RET-49335]"},{id:"RET-49335-A",dsr:"MILON",name:"Amit Telecom (Satkhira)",market:"Satkhira",owner:"",bkash:"",target:25,photoUrl:"",lookupKey:"Amit Telecom (Satkhira) [MILON - RET-49335-A]"},{id:"RET-49335-B",dsr:"MILON",name:"Mobile Point",market:"Satkhira",owner:"",bkash:"",target:100,photoUrl:"",lookupKey:"Mobile Point [MILON - RET-49335-B]"},{id:"RET-07252",dsr:"HABIB",name:"Oishi Telecom",market:"Kalaroa Bazar",owner:"Mr.Lablu",bkash:"01914406131",target:90,photoUrl:"",lookupKey:"Oishi Telecom [HABIB - RET-07252]"},{id:"RET-07253",dsr:"HABIB",name:"Anik Telecom",market:"Kalaroa Bazar",owner:"Mr. Mokit",bkash:"01711211218",target:200,photoUrl:"",lookupKey:"Anik Telecom [HABIB - RET-07253]"},{id:"RET-07257",dsr:"HABIB",name:"Mobile Bazar",market:"Kalaroa Bazar",owner:"Mr.Hosain",bkash:"01782566216",target:45,photoUrl:"",lookupKey:"Mobile Bazar [HABIB - RET-07257]"},{id:"RET-12835",dsr:"HABIB",name:"Rakib Telecom",market:"Kalaroa Bazar",owner:"Md.Rakib",bkash:"01775594808",target:45,photoUrl:"",lookupKey:"Rakib Telecom [HABIB - RET-12835]"},{id:"RET-12836",dsr:"HABIB",name:"Ray sim Telecom",market:"Jaudanda",owner:"Monorangon Rai",bkash:"01712333998",target:25,photoUrl:"",lookupKey:"Ray sim Telecom [HABIB - RET-12836]"},{id:"RET-15449",dsr:"HABIB",name:"Active Telecom",market:"Kalaroa Bazar",owner:"Ashraful Islam",bkash:"01767427052",target:90,photoUrl:"",lookupKey:"Active Telecom [HABIB - RET-15449]"},{id:"RET-19482",dsr:"HABIB",name:"Tele Chat",market:"Kalaroa Bazar",owner:"Md.Sohel Rana (Babu)",bkash:"01734959487",target:45,photoUrl:"",lookupKey:"Tele Chat [HABIB - RET-19482]"},{id:"RET-20055",dsr:"HABIB",name:"Sakib Telecom",market:"Sonabariya Bazar",owner:"Md.Monir",bkash:"01766331130",target:45,photoUrl:"",lookupKey:"Sakib Telecom [HABIB - RET-20055]"},{id:"RET-20768",dsr:"HABIB",name:"Mim Telecom",market:"Kalaroa Bazar",owner:"Md.Saiful Islam",bkash:"01717416191",target:45,photoUrl:"",lookupKey:"Mim Telecom [HABIB - RET-20768]"},{id:"RET-22613",dsr:"HABIB",name:"Sona Moni Telecom",market:"Goira Bazar",owner:"Md. Jahangir",bkash:"01974112251",target:25,photoUrl:"",lookupKey:"Sona Moni Telecom [HABIB - RET-22613]"},{id:"RET-22886",dsr:"HABIB",name:"Bappi Telecom",market:"Kalaroa Bazar",owner:"Md.saiful Islam",bkash:"01920652465",target:25,photoUrl:"",lookupKey:"Bappi Telecom [HABIB - RET-22886]"},{id:"RET-25287",dsr:"HABIB",name:"Sohan Telecom",market:"Jaudanda",owner:"Md.Ileas",bkash:"01782775868",target:45,photoUrl:"",lookupKey:"Sohan Telecom [HABIB - RET-25287]"},{id:"RET-26489",dsr:"HABIB",name:"Jumuna Telecom",market:"Goira Bazar",owner:"Md.Mahabur Alam",bkash:"01722394640",target:25,photoUrl:"",lookupKey:"Jumuna Telecom [HABIB - RET-26489]"},{id:"RET-27166",dsr:"HABIB",name:"Vai Vai Telecom(Saroshkathi )",market:"Saroshkathi bazar",owner:"Sk.Sadi ( Rakhi )",bkash:"01711907460",target:25,photoUrl:"",lookupKey:"Vai Vai Telecom(Saroshkathi ) [HABIB - RET-27166]"},{id:"RET-30437",dsr:"HABIB",name:"Feroj Telecom",market:"Kalaroa Bazar",owner:"Mr. Feroj",bkash:"01858427788",target:25,photoUrl:"",lookupKey:"Feroj Telecom [HABIB - RET-30437]"},{id:"RET-31463",dsr:"HABIB",name:"Mobile Point (Goira)",market:"Goira, Kolarowa",owner:"Md. Golam Kibriya",bkash:"01713913144",target:25,photoUrl:"",lookupKey:"Mobile Point (Goira) [HABIB - RET-31463]"},{id:"RET-31646",dsr:"HABIB",name:"Shohag Telecom (Kolarowa)",market:"Kolarowa BAJAR",owner:"Shohag",bkash:"01933624660",target:45,photoUrl:"",lookupKey:"Shohag Telecom (Kolarowa) [HABIB - RET-31646]"},{id:"RET-32615",dsr:"HABIB",name:"Mim Telecom",market:"Kalaroa",owner:"Mr. Battu",bkash:"01916520713",target:45,photoUrl:"",lookupKey:"Mim Telecom [HABIB - RET-32615]"},{id:"RET-33703",dsr:"HABIB",name:"Gazi Telecom (Khordor Bazar)",market:"Khordor Bazar",owner:"Mr. Millu",bkash:"01650263233",target:25,photoUrl:"",lookupKey:"Gazi Telecom (Khordor Bazar) [HABIB - RET-33703]"},{id:"RET-34622",dsr:"HABIB",name:"Touhid Telecom (Kazir-Hat)",market:"Kazir-Hat",owner:"Mr. Touhid",bkash:"01937717821",target:25,photoUrl:"",lookupKey:"Touhid Telecom (Kazir-Hat) [HABIB - RET-34622]"},{id:"RET-35324",dsr:"HABIB",name:"Shoccho Telecom",market:"Kolarowa Satkhira",owner:"MR. Foisal",bkash:"01718286519",target:25,photoUrl:"",lookupKey:"Shoccho Telecom [HABIB - RET-35324]"},{id:"RET-37720",dsr:"HABIB",name:"Mobile Galary (Kolaroa)",market:"KOLAROWA",owner:"Mr. Amirul",bkash:"01718110343",target:25,photoUrl:"",lookupKey:"Mobile Galary (Kolaroa) [HABIB - RET-37720]"},{id:"RET-38911",dsr:"HABIB",name:"Tarikul Telecom (Kazirhat)",market:"Kazirhat Kolarowa",owner:"Mr. Tarikul",bkash:"01785075759",target:25,photoUrl:"",lookupKey:"Tarikul Telecom (Kazirhat) [HABIB - RET-38911]"},{id:"RET-39632",dsr:"HABIB",name:"Farahabe Telecom",market:"Kalaroa Bazar",owner:"Md. Jashim",bkash:"01781155816",target:45,photoUrl:"",lookupKey:"Farahabe Telecom [HABIB - RET-39632]"},{id:"RET-43892",dsr:"HABIB",name:"Imran Telecom",market:"Kolarowa",owner:"Mr. Imran",bkash:"01613291945",target:45,photoUrl:"",lookupKey:"Imran Telecom [HABIB - RET-43892]"},{id:"RET-46369",dsr:"HABIB",name:"Mahi Telecom (Kolarowa)",market:"Kolarowa",owner:"Md. Mahir",bkash:"01645526433",target:25,photoUrl:"",lookupKey:"Mahi Telecom (Kolarowa) [HABIB - RET-46369]"},{id:"RET-47005",dsr:"HABIB",name:"Hujaifa Telecom (Jhaudanga)",market:"Jhaudanga Satkhira",owner:"Mr. Tarikul Islam",bkash:"01768100150",target:25,photoUrl:"",lookupKey:"Hujaifa Telecom (Jhaudanga) [HABIB - RET-47005]"},{id:"RET-48782",dsr:"HABIB",name:"Matry Chaya Telecom (Sonabaria)",market:"Sonabaria Kolarowa Satkhira",owner:"Abdul Malek",bkash:"01711071370",target:25,photoUrl:"",lookupKey:"Matry Chaya Telecom (Sonabaria) [HABIB - RET-48782]"},{id:"RET-49095",dsr:"HABIB",name:"Takwa Telecom (Soroskathi)",market:"Satkhira",owner:"Mr Takwa",bkash:"01771246580",target:25,photoUrl:"",lookupKey:"Takwa Telecom (Soroskathi) [HABIB - RET-49095]"},{id:"RET-49332",dsr:"HABIB",name:"Himel Telecom (Jhaudanga)",market:"Satkhira",owner:"Mr. Himel",bkash:"01312154650",target:90,photoUrl:"",lookupKey:"Himel Telecom (Jhaudanga) [HABIB - RET-49332]"},{id:"RET-49575",dsr:"HABIB",name:"Leon Telecom (Jhaudanga)",market:"Satkhira",owner:"Mr. Leon",bkash:"01641625725",target:25,photoUrl:"",lookupKey:"Leon Telecom (Jhaudanga) [HABIB - RET-49575]"},{id:"RET-49893",dsr:"HABIB",name:"Noyon Telecom",market:"Satkhira",owner:"Mr. Noyon",bkash:"01325212356",target:25,photoUrl:"",lookupKey:"Noyon Telecom [HABIB - RET-49893]"},{id:"RET-50728",dsr:"HABIB",name:"Arif Telecom",market:"Kalaroa Bus Stand Near Sonali Bank",owner:"Mr. Arif Hossain",bkash:"01926866400",target:25,photoUrl:"",lookupKey:"Arif Telecom [HABIB - RET-50728]"},{id:"RET-48059",dsr:"RANA",name:"Sagor Telecom (Assasuni)",market:"Assasuni",owner:"Md. Sagor",bkash:"01311272717",target:45,photoUrl:"",lookupKey:"Sagor Telecom (Assasuni) [RANA - RET-48059]"},{id:"RET-48057",dsr:"RANA",name:"Azmeera Telecom (Kadakathi)",market:"Kadakathi",owner:"Md. Azmeer Hossain",bkash:"01567857067",target:25,photoUrl:"",lookupKey:"Azmeera Telecom (Kadakathi) [RANA - RET-48057]"},{id:"RET-44575",dsr:"RANA",name:"Monjur Telecom (Brommorajpur)",market:"Brommorajpur Satkhira",owner:"Md Moklesur Rahman",bkash:"01636376960",target:25,photoUrl:"",lookupKey:"Monjur Telecom (Brommorajpur) [RANA - RET-44575]"},{id:"RET-30712",dsr:"RANA",name:"Soidiya Telecom",market:"Bashtala Bazar",owner:"Mr.Nuruzzaman",bkash:"01719193576",target:45,photoUrl:"",lookupKey:"Soidiya Telecom [RANA - RET-30712]"},{id:"RET-23884",dsr:"RANA",name:"Ania Telecom",market:"Protapnagar Bazar",owner:"Md.Alamin",bkash:"01718931365",target:45,photoUrl:"",lookupKey:"Ania Telecom [RANA - RET-23884]"},{id:"RET-07218",dsr:"RANA",name:"Labiba Enterprise",market:"Saltatola",owner:"Mr.Mejbaul Huque",bkash:"01712410306",target:25,photoUrl:"",lookupKey:"Labiba Enterprise [RANA - RET-07218]"},{id:"RET-19776",dsr:"RANA",name:"Anwara Telecom",market:"Asasuni Bazar",owner:"Md.Letu",bkash:"01712737601",target:45,photoUrl:"",lookupKey:"Anwara Telecom [RANA - RET-19776]"},{id:"RET-33850",dsr:"RANA",name:"Minarul Telecom",market:"Hari Banga",owner:"Mr. Minarul",bkash:"01714431536",target:90,photoUrl:"",lookupKey:"Minarul Telecom [RANA - RET-33850]"},{id:"RET-49339",dsr:"RANA",name:"Razib Telecom (Bisort Bazar)",market:"Satkhira",owner:"Mr. Razib",bkash:"01714683176",target:300,photoUrl:"",lookupKey:"Razib Telecom (Bisort Bazar) [RANA - RET-49339]"},{id:"RET-35658",dsr:"RANA",name:"Mim Telecom (Budhata)",market:"Budhata Satkhira",owner:"MR. Anisur",bkash:"01714740425",target:25,photoUrl:"",lookupKey:"Mim Telecom (Budhata) [RANA - RET-35658]"},{id:"RET-18474",dsr:"RANA",name:"Naim Telecom",market:"Asasuni Bazar",owner:"Md.Ismail Hosan",bkash:"01716423210",target:45,photoUrl:"",lookupKey:"Naim Telecom [RANA - RET-18474]"},{id:"RET-07287",dsr:"RANA",name:"Azmeer Telecom",market:"Paruliya Bazar",owner:"Mr.Asafur",bkash:"01734487830",target:45,photoUrl:"",lookupKey:"Azmeer Telecom [RANA - RET-07287]"},{id:"RET-25502",dsr:"RANA",name:"Famous Telecom",market:"Fingri Bazar",owner:"Sandip Kumar",bkash:"01718221172",target:45,photoUrl:"",lookupKey:"Famous Telecom [RANA - RET-25502]"},{id:"RET-07246",dsr:"RANA",name:"Mohidul Telecom",market:"Bashtala Bazar",owner:"Mr. Mohidul",bkash:"01718552271",target:45,photoUrl:"",lookupKey:"Mohidul Telecom [RANA - RET-07246]"},{id:"RET-38289",dsr:"RANA",name:"SONALI TELECOM",market:"Tetulia Bazar SATKHIRA",owner:"Mr. Debashish",bkash:"01718656711",target:25,photoUrl:"",lookupKey:"SONALI TELECOM [RANA - RET-38289]"},{id:"RET-43771",dsr:"RANA",name:"Shana Telecom",market:"Fingry Bazar Satkhira",owner:"Monirul Shana",bkash:"01718929500",target:90,photoUrl:"",lookupKey:"Shana Telecom [RANA - RET-43771]"},{id:"RET-48598",dsr:"RANA",name:"Forhad Telecom (Mohishkur)",market:"Assasuni",owner:"Mr. Forhad",bkash:"01721364952",target:25,photoUrl:"",lookupKey:"Forhad Telecom (Mohishkur) [RANA - RET-48598]"},{id:"RET-29026",dsr:"RANA",name:"Selim Mobile Corner",market:"Paruliya Bazar",owner:"Mr.Selim Hossain",bkash:"01722823623",target:25,photoUrl:"",lookupKey:"Selim Mobile Corner [RANA - RET-29026]"},{id:"RET-07286",dsr:"RANA",name:"Abdullah Telecom",market:"Paruliya Bazar",owner:"Md. Selim",bkash:"01618852920",target:45,photoUrl:"",lookupKey:"Abdullah Telecom [RANA - RET-07286]"},{id:"RET-23882",dsr:"RANA",name:"Khan Telecom",market:"Uzirpur Bazar",owner:"Md.Maruf Hossan",bkash:"01730161972",target:45,photoUrl:"",lookupKey:"Khan Telecom [RANA - RET-23882]"},{id:"RET-19483",dsr:"RANA",name:"Bacchu Telecom",market:"Asasuni Bazar",owner:"Md.Ashahun Habib (Bacchu)",bkash:"01734800992",target:45,photoUrl:"",lookupKey:"Bacchu Telecom [RANA - RET-19483]"},{id:"RET-33698",dsr:"RANA",name:"ityadi Telecom (Dhulia)",market:"Dhulia",owner:"Mr. Ibrahim Hosan",bkash:"01736329757",target:25,photoUrl:"",lookupKey:"ityadi Telecom (Dhulia) [RANA - RET-33698]"},{id:"RET-19771",dsr:"RANA",name:"Kamrul Telecom",market:"Asasuni Bazar",owner:"md.kamrul",bkash:"01736884743",target:45,photoUrl:"",lookupKey:"Kamrul Telecom [RANA - RET-19771]"},{id:"RET-25504",dsr:"RANA",name:"Shadu Telecom",market:"Fingri Bazar",owner:"Manik Shadu",bkash:"01717583306",target:45,photoUrl:"",lookupKey:"Shadu Telecom [RANA - RET-25504]"},{id:"RET-44086",dsr:"RANA",name:"Mayer Doa (Bangdha)",market:"Bangdha Satkhira",owner:"Md. Dalim",bkash:"01748718528",target:45,photoUrl:"",lookupKey:"Mayer Doa (Bangdha) [RANA - RET-44086]"},{id:"RET-34659",dsr:"RANA",name:"Milon Telecom (Bangdha)",market:"Bangdha",owner:"Mr. Milon",bkash:"01710335654",target:45,photoUrl:"",lookupKey:"Milon Telecom (Bangdha) [RANA - RET-34659]"},{id:"RET-48056",dsr:"RANA",name:"Vai Vai Mobile Shop (Budhata)",market:"Budhata",owner:"Shohag Shohan",bkash:"01761500631",target:90,photoUrl:"",lookupKey:"Vai Vai Mobile Shop (Budhata) [RANA - RET-48056]"},{id:"RET-15442",dsr:"RANA",name:"Habibullah Mobile House",market:"Paruliya Bazar",owner:"Md. Habibullah",bkash:"01767459869",target:45,photoUrl:"",lookupKey:"Habibullah Mobile House [RANA - RET-15442]"},{id:"RET-33510",dsr:"RANA",name:"Mayer Doya (Hari Banga)",market:"Hari Banga Bazar",owner:"Rojob Ali",bkash:"01768444507",target:45,photoUrl:"",lookupKey:"Mayer Doya (Hari Banga) [RANA - RET-33510]"},{id:"RET-24298",dsr:"RANA",name:"Suborna Telecom",market:"Bisort Bazar",owner:"Md.Hasan",bkash:"01921178888",target:45,photoUrl:"",lookupKey:"Suborna Telecom [RANA - RET-24298]"},{id:"RET-48778",dsr:"RANA",name:"Buli Mobile Shop (Protapnogor)",market:"Protapnogor",owner:"Abdul Malek",bkash:"01814455458",target:100,photoUrl:"",lookupKey:"Buli Mobile Shop (Protapnogor) [RANA - RET-48778]"},{id:"RET-44664",dsr:"RANA",name:"Babul Telecom (Cheutia)",market:"Cheutia",owner:"Mr. Babul",bkash:"01783512010",target:45,photoUrl:"",lookupKey:"Babul Telecom (Cheutia) [RANA - RET-44664]"},{id:"RET-34309",dsr:"RANA",name:"Rafi Telecom & Studio",market:"Goaldanga Bazar Assasuni Satkhira",owner:"Mr. Raju Ahmed",bkash:"01740617235",target:45,photoUrl:"",lookupKey:"Rafi Telecom & Studio [RANA - RET-34309]"},{id:"RET-47986",dsr:"RANA",name:"Jahid Telecom",market:"Anuliya Assashuni",owner:"Md. Jahid Hasan",bkash:"01865172762",target:45,photoUrl:"",lookupKey:"Jahid Telecom [RANA - RET-47986]"},{id:"RET-49832",dsr:"RANA",name:"Sumaiya Telecom (Cheutiya)",market:"Satkhira",owner:"Muktajul Sorder",bkash:"01911263661",target:45,photoUrl:"",lookupKey:"Sumaiya Telecom (Cheutiya) [RANA - RET-49832]"},{id:"RET-49753",dsr:"RANA",name:"Mehjabin Telecom (Cheutia)",market:"Satkhira",owner:"Md Samim",bkash:"01911946664",target:100,photoUrl:"",lookupKey:"Mehjabin Telecom (Cheutia) [RANA - RET-49753]"},{id:"RET-28911",dsr:"RANA",name:"Sardar Telecom",market:"Bisort Bazar",owner:"Mr. Shawan",bkash:"01912190164",target:100,photoUrl:"",lookupKey:"Sardar Telecom [RANA - RET-28911]"},{id:"RET-51712",dsr:"RANA",name:"Firoz Telecom",market:"Dargapur Bazar",owner:"Md Firoz Hossain",bkash:"01912660048",target:100,photoUrl:"",lookupKey:"Firoz Telecom [RANA - RET-51712]"},{id:"RET-19486",dsr:"RANA",name:"Maymuna Telecom",market:"Asasuni Bazar",owner:"Md. Nur Hosan",bkash:"01950142434",target:100,photoUrl:"",lookupKey:"Maymuna Telecom [RANA - RET-19486]"},{id:"RET-48597",dsr:"RANA",name:"Noyon Telecom (Budhata)",market:"Budhata",owner:"Mr. Noyon",bkash:"01917178216",target:45,photoUrl:"",lookupKey:"Noyon Telecom (Budhata) [RANA - RET-48597]"},{id:"RET-37726",dsr:"RANA",name:"Jable Nur Telecom (Protabnagar)",market:"Taltola Protabnagar",owner:"Mr. Jable",bkash:"01918968606",target:45,photoUrl:"",lookupKey:"Jable Nur Telecom (Protabnagar) [RANA - RET-37726]"},{id:"RET-19773",dsr:"RANA",name:"Sumon Telecom",market:"Asasuni Bazar",owner:"Md.Latifur Rahaman (sumon)",bkash:"01729689122",target:45,photoUrl:"",lookupKey:"Sumon Telecom [RANA - RET-19773]"},{id:"RET-23886",dsr:"RANA",name:"Jakir Teleco",market:"Bisort Bazar",owner:"Md.Sahinur",bkash:"01711285106",target:100,photoUrl:"",lookupKey:"Jakir Teleco [RANA - RET-23886]"},{id:"RET-38637",dsr:"RANA",name:"Rasel Telecom",market:"Budhata",owner:"Mr. Rasel",bkash:"01931779018",target:45,photoUrl:"",lookupKey:"Rasel Telecom [RANA - RET-38637]"},{id:"RET-49334",dsr:"RANA",name:"Bismillah Telecom (Khazra)",market:"Satkhira",owner:"Md. Sattar Ali Morol",bkash:"01911735600",target:100,photoUrl:"",lookupKey:"Bismillah Telecom (Khazra) [RANA - RET-49334]"},{id:"RET-EXTRA-RANA",dsr:"RANA",name:"EXTRA TELECOM",market:"Satkhira",owner:"",bkash:"",target:500,photoUrl:"",lookupKey:"EXTRA TELECOM [RANA - RET-EXTRA-RANA]"},{id:"RET-33700",dsr:"RUHUL",name:"Vai Vai Telecom (Basdha)",market:"Basdha",owner:"Md. Shamim",bkash:"01300521944",target:25,photoUrl:"",lookupKey:"Vai Vai Telecom (Basdha) [RUHUL - RET-33700]"},{id:"RET-43898",dsr:"RUHUL",name:"Rayhan Telecom",market:"Boikary",owner:"Mr. Rayhan",bkash:"01322504358",target:10,photoUrl:"",lookupKey:"Rayhan Telecom [RUHUL - RET-43898]"},{id:"RET-40840",dsr:"RUHUL",name:"A.R.M Electronics and Telecom",market:"Madhobkati Bazar",owner:"Md. Munna Hossain",bkash:"01626738994",target:25,photoUrl:"",lookupKey:"A.R.M Electronics and Telecom [RUHUL - RET-40840]"},{id:"RET-29588",dsr:"RUHUL",name:"jakir telecom",market:"Akhirakhula Bazar",owner:"Jakir Hossain",bkash:"01636393984",target:10,photoUrl:"",lookupKey:"jakir telecom [RUHUL - RET-29588]"},{id:"RET-46371",dsr:"RUHUL",name:"Anwar Telecom (Patkelghata)",market:"Patkelghata",owner:"Mr. Arif",bkash:"01701126215",target:10,photoUrl:"",lookupKey:"Anwar Telecom (Patkelghata) [RUHUL - RET-46371]"},{id:"RET-29587",dsr:"RUHUL",name:"Alim Telecom",market:"Akhirakhula Bazar",owner:"Abdul Alim",bkash:"01710849455",target:25,photoUrl:"",lookupKey:"Alim Telecom [RUHUL - RET-29587]"},{id:"RET-48433",dsr:"RUHUL",name:"Clinton Telecom (Patkelghata)",market:"Patkelghata",owner:"Mr. Clinton",bkash:"01711212160",target:15,photoUrl:"",lookupKey:"Clinton Telecom (Patkelghata) [RUHUL - RET-48433]"},{id:"RET-20053",dsr:"RUHUL",name:"Shaikh Telecom",market:"Patkelghata",owner:"SK. Rokonuzzaman",bkash:"01711344292",target:10,photoUrl:"",lookupKey:"Shaikh Telecom [RUHUL - RET-20053]"},{id:"RET-26197",dsr:"RUHUL",name:"Rakib Telecom",market:"Baikari Bazar",owner:"Md.Rakibuddin",bkash:"01857002363",target:10,photoUrl:"",lookupKey:"Rakib Telecom [RUHUL - RET-26197]"},{id:"RET-25284",dsr:"RUHUL",name:"Murad Telecom",market:"kathunda Bazar",owner:"Md Salim",bkash:"01714848633",target:25,photoUrl:"",lookupKey:"Murad Telecom [RUHUL - RET-25284]"},{id:"RET-48781",dsr:"RUHUL",name:"New Mobile Fait (Patkelghata)",market:"Patkelghata",owner:"Md Ruhul Kuddus",bkash:"01714962111",target:100,photoUrl:"",lookupKey:"New Mobile Fait (Patkelghata) [RUHUL - RET-48781]"},{id:"RET-26195",dsr:"RUHUL",name:"Kamrul Telecom",market:"Abadarhat",owner:"Md.Kamrul",bkash:"01615292801",target:25,photoUrl:"",lookupKey:"Kamrul Telecom [RUHUL - RET-26195]"},{id:"RET-30940",dsr:"RUHUL",name:"Nishi Telecom",market:"Baliadanga, Satkhira",owner:"Nishi",bkash:"01716531315",target:10,photoUrl:"",lookupKey:"Nishi Telecom [RUHUL - RET-30940]"},{id:"RET-41651",dsr:"RUHUL",name:"Sun Telecom",market:"Tuzulpur Bazar",owner:"Md.Najim",bkash:"01716865803",target:10,photoUrl:"",lookupKey:"Sun Telecom [RUHUL - RET-41651]"},{id:"RET-46600",dsr:"RUHUL",name:"Tuli Telecom (Dolua)",market:"Dolua",owner:"Mr. Baka Chand Mondol",bkash:"01717916645",target:25,photoUrl:"",lookupKey:"Tuli Telecom (Dolua) [RUHUL - RET-46600]"},{id:"RET-26200",dsr:"RUHUL",name:"Aria Telecom",market:"Kadom Tala",owner:"Md.Miraz Hosan",bkash:"01719333292",target:15,photoUrl:"",lookupKey:"Aria Telecom [RUHUL - RET-26200]"},{id:"RET-07269",dsr:"RUHUL",name:"Anita Telecom",market:"Patkalghata",owner:"Mr. Paritosh Das",bkash:"01719392026",target:45,photoUrl:"",lookupKey:"Anita Telecom [RUHUL - RET-07269]"},{id:"RET-24303",dsr:"RUHUL",name:"Farha Telecom",market:"Patkalghata",owner:"Md.Shafi",bkash:"01720524814",target:25,photoUrl:"",lookupKey:"Farha Telecom [RUHUL - RET-24303]"},{id:"RET-31370",dsr:"RUHUL",name:"Antorik Telecom",market:"Dalua Patkelghata",owner:"Biswanath Mondol",bkash:"01721919228",target:25,photoUrl:"",lookupKey:"Antorik Telecom [RUHUL - RET-31370]"},{id:"RET-32355",dsr:"RUHUL",name:"Chumki Telecom (30 Mile)",market:"30 Mile Patkelghata",owner:"Mr. Amit Kumar Gain",bkash:"01722645347",target:10,photoUrl:"",lookupKey:"Chumki Telecom (30 Mile) [RUHUL - RET-32355]"},{id:"RET-23881",dsr:"RUHUL",name:"MM Telecom",market:"Patkalghata",owner:"Md.Mohidul Islam",bkash:"01724618564",target:10,photoUrl:"",lookupKey:"MM Telecom [RUHUL - RET-23881]"},{id:"RET-46512",dsr:"RUHUL",name:"Imam Telecom (Kathonda)",market:"Kathonda",owner:"Mr. Imam",bkash:"01726848989",target:10,photoUrl:"",lookupKey:"Imam Telecom (Kathonda) [RUHUL - RET-46512]"},{id:"RET-27757",dsr:"RUHUL",name:"Rossni Telecom",market:"Bhomara",owner:"Md.Liyakot",bkash:"01952100139",target:10,photoUrl:"",lookupKey:"Rossni Telecom [RUHUL - RET-27757]"},{id:"RET-44688",dsr:"RUHUL",name:"Ikbal Telecom (Kushkhali)",market:"Kushkhali",owner:"Mr. Ikbal",bkash:"01728903878",target:10,photoUrl:"",lookupKey:"Ikbal Telecom (Kushkhali) [RUHUL - RET-44688]"},{id:"RET-27372",dsr:"RUHUL",name:"Labsha Telecom",market:"Kadom Tala",owner:"Kazi. Farid Hossain",bkash:"01731932132",target:10,photoUrl:"",lookupKey:"Labsha Telecom [RUHUL - RET-27372]"},{id:"RET-48432",dsr:"RUHUL",name:"Gazi Telecom (Satani)",market:"Satani",owner:"Mr. Masum Kabir",bkash:"01734558383",target:10,photoUrl:"",lookupKey:"Gazi Telecom (Satani) [RUHUL - RET-48432]"},{id:"RET-43670",dsr:"RUHUL",name:"Rafid Telecom",market:"Badamtala Vomra Satkhira",owner:"Mr. ZillurRahman",bkash:"01734661866",target:10,photoUrl:"",lookupKey:"Rafid Telecom [RUHUL - RET-43670]"},{id:"RET-49894",dsr:"RUHUL",name:"Ali Telecom",market:"Satkhira",owner:"Ali Hossain",bkash:"01736429365",target:15,photoUrl:"",lookupKey:"Ali Telecom [RUHUL - RET-49894]"},{id:"RET-15440",dsr:"RUHUL",name:"Mom Telecom",market:"Patkalghata",owner:"Md. Zillur Rahaman",bkash:"01739652372",target:10,photoUrl:"",lookupKey:"Mom Telecom [RUHUL - RET-15440]"},{id:"RET-48779",dsr:"RUHUL",name:"Modina Telecom (Reuie Bazar)",market:"Reuie Bazar",owner:"Md Shohid Hussain",bkash:"01740531417",target:25,photoUrl:"",lookupKey:"Modina Telecom (Reuie Bazar) [RUHUL - RET-48779]"},{id:"RET-32484",dsr:"RUHUL",name:"S.T. Telecom (Baliadanga)",market:"Baliadanga",owner:"Mr. Torikul",bkash:"01740617264",target:10,photoUrl:"",lookupKey:"S.T. Telecom (Baliadanga) [RUHUL - RET-32484]"},{id:"RET-43899",dsr:"RUHUL",name:"Shuvro Telecom",market:"Alipur Bazar Khola",owner:"Mr. Uttam Sarkar",bkash:"01740651092",target:10,photoUrl:"",lookupKey:"Shuvro Telecom [RUHUL - RET-43899]"},{id:"RET-49582",dsr:"RUHUL",name:"Sadia Telecom",market:"Satkhira",owner:"Mr. Abdul Mazed",bkash:"01740906303",target:15,photoUrl:"",lookupKey:"Sadia Telecom [RUHUL - RET-49582]"},{id:"RET-07191",dsr:"RUHUL",name:"Arif Telecom",market:"Basda",owner:"Md. Arif Hossain",bkash:"01743923736",target:25,photoUrl:"",lookupKey:"Arif Telecom [RUHUL - RET-07191]"},{id:"RET-26203",dsr:"RUHUL",name:"Mobile Point",market:"Patkalghata",owner:"Md.Mahabubur Rahman",bkash:"01731344426",target:25,photoUrl:"",lookupKey:"Mobile Point [RUHUL - RET-26203]"},{id:"RET-44579",dsr:"RUHUL",name:"Sathi Telecom (Vomra)",market:"Vomra Satkhira",owner:"MD. Faruk Hossain",bkash:"01749954700",target:10,photoUrl:"",lookupKey:"Sathi Telecom (Vomra) [RUHUL - RET-44579]"},{id:"RET-44665",dsr:"RUHUL",name:"Mamun Telecom (Patkelghata)",market:"Patkelghata",owner:"Mr. Mamun Hossain",bkash:"01750145428",target:10,photoUrl:"",lookupKey:"Mamun Telecom (Patkelghata) [RUHUL - RET-44665]"},{id:"RET-39631",dsr:"RUHUL",name:"Samim Telecom",market:"Baliadanga Bazarsatkhira Sador",owner:"Md.Samim",bkash:"01873530777",target:10,photoUrl:"",lookupKey:"Samim Telecom [RUHUL - RET-39631]"},{id:"RET-26194",dsr:"RUHUL",name:"Saida Telecom",market:"Raio Bazar",owner:"Md.Hafizul",bkash:"01755654555",target:25,photoUrl:"",lookupKey:"Saida Telecom [RUHUL - RET-26194]"},{id:"RET-30943",dsr:"RUHUL",name:"Vai Vai Telecom",market:"Kathonda Bazar, Satkhira",owner:"MD. Munna",bkash:"01755943922",target:10,photoUrl:"",lookupKey:"Vai Vai Telecom [RUHUL - RET-30943]"},{id:"RET-32495",dsr:"RUHUL",name:"Rahman Telecom (Keragachi)",market:"Keragachi",owner:"Mr. Rahman",bkash:"01757822677",target:10,photoUrl:"",lookupKey:"Rahman Telecom (Keragachi) [RUHUL - RET-32495]"},{id:"RET-32612",dsr:"RUHUL",name:"Sumon Mobile Center",market:"Satani Bazar",owner:"Mr. Sumon",bkash:"01811997787",target:10,photoUrl:"",lookupKey:"Sumon Mobile Center [RUHUL - RET-32612]"},{id:"RET-48436",dsr:"RUHUL",name:"Sarder Telecom (Kholishkhali)",market:"Kholishkhali",owner:"Md. Liakat Sarder",bkash:"01761758020",target:25,photoUrl:"",lookupKey:"Sarder Telecom (Kholishkhali) [RUHUL - RET-48436]"},{id:"RET-49421",dsr:"RUHUL",name:"Shayan Mobile & Studio (Boikary)",market:"Satkhira",owner:"Tuhin & Tushar",bkash:"01764431686",target:10,photoUrl:"",lookupKey:"Shayan Mobile & Studio (Boikary) [RUHUL - RET-49421]"},{id:"RET-48434",dsr:"RUHUL",name:"Padma Telecom (Patkelghata)",market:"Patkelghata",owner:"Mr. Probir Kumar",bkash:"01766777577",target:10,photoUrl:"",lookupKey:"Padma Telecom (Patkelghata) [RUHUL - RET-48434]"},{id:"RET-19772",dsr:"RUHUL",name:"vai Vai Telecom",market:"Basda",owner:"Md.Anarul Islam",bkash:"01760109848",target:45,photoUrl:"",lookupKey:"vai Vai Telecom [RUHUL - RET-19772]"},{id:"RET-25285",dsr:"RUHUL",name:"Musharaf Telecom",market:"kathunda Bazar",owner:"Md.Mosharaf",bkash:"01757815601",target:15,photoUrl:"",lookupKey:"Musharaf Telecom [RUHUL - RET-25285]"},{id:"RET-44577",dsr:"RUHUL",name:"Mahamudul Telecom (Kathonda)",market:"Kathonda",owner:"MD. Mahamudul",bkash:"01785759513",target:15,photoUrl:"",lookupKey:"Mahamudul Telecom (Kathonda) [RUHUL - RET-44577]"},{id:"RET-26198",dsr:"RUHUL",name:"Mobile Watch",market:"Kathunda Bazar",owner:"Md.Bablu",bkash:"01750121255",target:190,photoUrl:"",lookupKey:"Mobile Watch [RUHUL - RET-26198]"},{id:"RET-37886",dsr:"RUHUL",name:"Mobile Corner",market:"Kathonda",owner:"Mr. Saddam",bkash:"01863330000",target:10,photoUrl:"",lookupKey:"Mobile Corner [RUHUL - RET-37886]"},{id:"RET-43773",dsr:"RUHUL",name:"Arafat Telecom",market:"Akhrakhola Satkhira",owner:"Md. Arafat",bkash:"01890555590",target:25,photoUrl:"",lookupKey:"Arafat Telecom [RUHUL - RET-43773]"},{id:"RET-30944",dsr:"RUHUL",name:"MM Telecom",market:"Satani Bazar, Satkhira",owner:"Md. Moshiur",bkash:"01910306030",target:10,photoUrl:"",lookupKey:"MM Telecom [RUHUL - RET-30944]"},{id:"RET-42140",dsr:"RUHUL",name:"Jahid Telecom",market:"Patkelghata Bazar",owner:"Mr. Jahid",bkash:"01919354113",target:25,photoUrl:"",lookupKey:"Jahid Telecom [RUHUL - RET-42140]"},{id:"RET-36442",dsr:"RUHUL",name:"Vomra Tredars (Vomra)",market:"Vomra",owner:"Md. Sayed",bkash:"01922302221",target:25,photoUrl:"",lookupKey:"Vomra Tredars (Vomra) [RUHUL - RET-36442]"},{id:"RET-25283",dsr:"RUHUL",name:"Azad Telecom",market:"Basda",owner:"Md.Boni Amin (Azad)",bkash:"01924215786",target:15,photoUrl:"",lookupKey:"Azad Telecom [RUHUL - RET-25283]"},{id:"RET-26981",dsr:"RUHUL",name:"Saukhin Telecom",market:"Kuskhali bazar",owner:"Md.Oliullah",bkash:"01974672172",target:25,photoUrl:"",lookupKey:"Saukhin Telecom [RUHUL - RET-26981]"},{id:"RET-48435",dsr:"RUHUL",name:"Sajib Telecom (Tujolpur)",market:"Tujolpur",owner:"Mr. Sajib",bkash:"01989303843",target:10,photoUrl:"",lookupKey:"Sajib Telecom (Tujolpur) [RUHUL - RET-48435]"}
+];
+
+async function cfPost(path, bodyObj) {
+  try {
+    const r = await fetch(CF_API + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bodyObj)
+    });
+    return await r.json();
+  } catch (e) { return { error: e.message }; }
+}
+
+
+let users = JSON.parse(localStorage.getItem('md_users') || 'null') || DEFAULT_USERS;
+let currentUser = localStorage.getItem('md_session_user') || null;
+let tabHistory = ['entry'];
+let retailers = [];
+let entries = [];
+let gifts = {};
+let lotteryWinners = JSON.parse(localStorage.getItem('md_cache_lottery') || '[]');
+let lotteryGiftItems = JSON.parse(localStorage.getItem('md_lottery_gift_items') || '[]');
+let dec31ExclusiveGifts = JSON.parse(localStorage.getItem('md_dec31_exclusive_gifts') || 'null') || {
+  '180': { slab: '180', label: '৪র্থ স্ল্যাব (১৮০ পিস)', name: '১৮০ পিস এক্সক্লুসিভ মেগা গিফট', photo: '' },
+  '90':  { slab: '90',  label: '৩য় স্ল্যাব (৯০ পিস)',  name: '৯০ পিস এক্সক্লুসিভ গিফট',  photo: '' },
+  '45':  { slab: '45',  label: '২য় স্ল্যাব (৪৫ পিস)',  name: '৪৫ পিস এক্সক্লুসিভ গিফট',  photo: '' },
+  '25':  { slab: '25',  label: '১ম স্ল্যাব (২৫ পিস)',  name: '২৫ পিস এক্সক্লুসিভ গিফট',  photo: '' }
+};
+let payouts = JSON.parse(localStorage.getItem('md_cache_payouts') || '[]');
+let audits = JSON.parse(localStorage.getItem('md_cache_audits') || '[]');
+let cashHandovers = JSON.parse(localStorage.getItem('md_handovers') || '{}');
+let oilStockTotal = Number(localStorage.getItem('md_oil_stock_total') || '0');
+let offerSlabPhotos = JSON.parse(localStorage.getItem('md_offer_slab_photos') || '{}');
+let offerFilter = 'ALL';
+let activeMemoEntry = null;
+
+window.onload = function() {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  document.getElementById('inpDate').value = todayStr;
+  refreshAutoInvoice();
+  document.getElementById('lotDrawDate').value = todayStr;
+  renderDeadlineCountdown();
+  setupBackNavigationGuard();
+  if (currentUser && users[currentUser]) {
+    document.getElementById('loginGate').classList.add('hidden');
+    document.getElementById('mainPortal').classList.remove('hidden');
+    applyUserPermissions();
+  } else {
+    currentUser = null;
+    renderLoginGate();
+  }
+  (async () => {
+  try {
+    const r = await fetch(CF_API + '/api/portal/state', { cache: 'no-store' });
+    if (r.ok) {
+      const res = await r.json();
+      const fetchedRet = (res.retailers || []).map((x, i) => ({
+        ...x,
+        rowIndex: x.rowIndex || (5 + i),
+        lookupKey: x.lookupKey || `${x.name} [${x.dsr} - ${x.id || 'NO-ID'}]`
+      }));
+      retailers = fetchedRet.length ? fetchedRet : SEED_RETAILERS.map((x, i) => ({ ...x, rowIndex: 5 + i, sl: i + 1 }));
+      entries = res.entries || [];
+      gifts = res.gifts || {};
+      if (res.winners) lotteryWinners = res.winners;
+      if (res.giftItems) lotteryGiftItems = res.giftItems;
+      if (res.dec31Gifts) dec31ExclusiveGifts = res.dec31Gifts;
+      if (res.payouts) payouts = res.payouts;
+      if (res.audits) audits = res.audits;
+      localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
+      localStorage.setItem('md_cache_entries', JSON.stringify(entries));
+      setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+      if (currentUser) refreshAllUI();
+      return;
+    }
+  } catch (_) {}
+  retailers = SEED_RETAILERS.map((x, i) => ({ ...x, rowIndex: 5 + i, sl: i + 1 }));
+  setSyncStatus('● Local Seed Ready', 'bg-blue-600');
+  if (currentUser) refreshAllUI();
+})();
+};
+
+function handleImageUpload(fileInput, targetInputId, previewImgId) {
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const maxSize = 360;
+      let w = img.width, h = img.height;
+      if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+      else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+      const target = document.getElementById(targetInputId);
+      if (target) target.value = dataUrl;
+      const prev = document.getElementById(previewImgId);
+      if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderDeadlineCountdown() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const deadline = new Date('2026-12-30T00:00:00');
+  const diffDays = Math.ceil((deadline - now) / (1000 * 60 * 60 * 24));
+  const badge = document.getElementById('deadlineBadge');
+  const banner = document.getElementById('deadlineAlertBanner');
+  if (diffDays > 0) {
+    badge.textContent = `⏰ ৩০ Dec বাকি: ${diffDays} দিন`;
+    banner.textContent = `শর্তাবলি: সর্বোচ্চ ২টি ইনভয়েসে লিফটিং • ৩০ ডিসেম্বর ২০২৬ (আর ${diffDays} দিন বাকি)-এর মধ্যে বকেয়া পরিশোধ (Due = ৳0) সাপেক্ষে গিফট প্রযোজ্য।`;
+  } else if (diffDays === 0) {
+    badge.textContent = `🚨 আজই ৩০ Dec শেষ দিন!`;
+  } else {
+    badge.textContent = `⌛ ৩০ Dec সময় শেষ`;
+  }
+}
+
+function renderLoginGate() {
+  document.getElementById('loginGate').classList.remove('hidden');
+  document.getElementById('mainPortal').classList.add('hidden');
+  const activeId = document.getElementById('gateUserId').value || 'ADMIN';
+  document.getElementById('gateUserId').value = activeId;
+  document.getElementById('gateUserGrid').innerHTML = Object.keys(users).map(uid => `
+    <button type="button" onclick="pickGateUser('${uid}')" class="border rounded-lg p-2 text-left text-xs hover:bg-blue-50 ${activeId === uid ? 'border-[#1F3A4D] bg-blue-50 font-bold' : 'border-slate-200'}">
+      <div class="font-extrabold text-[#1F3A4D]">${uid}</div>
+      <div class="text-[10px] text-slate-500">${users[uid].label}</div>
+    </button>
+  `).join('');
+}
+
+function pickGateUser(uid) {
+  document.getElementById('gateUserId').value = uid;
+  document.getElementById('gatePin').value = '';
+  document.getElementById('gatePin').focus();
+  renderLoginGate();
+}
+
+function handleGateLogin(ev) {
+  ev.preventDefault();
+  const uid = document.getElementById('gateUserId').value.trim().toUpperCase();
+  const pin = document.getElementById('gatePin').value.trim();
+  if (users[uid] && users[uid].pin === pin) {
+    currentUser = uid;
+    localStorage.setItem('md_session_user', currentUser);
+    document.getElementById('loginGate').classList.add('hidden');
+    document.getElementById('mainPortal').classList.remove('hidden');
+    applyUserPermissions();
+    refreshAllUI();
+  } else {
+    alert('ভুল User ID অথবা PIN দিয়েছেন!');
+  }
+}
+
+function logoutToGate() {
+  currentUser = null;
+  localStorage.removeItem('md_session_user');
+  document.getElementById('gatePin').value = '';
+  renderLoginGate();
+}
+
+function closeAnyOpenModal() {
+  const modals = ['lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
+  for (const id of modals) {
+    const el = document.getElementById(id);
+    if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
+  }
+  return false;
+}
+
+function setupBackNavigationGuard() {
+  try {
+    history.replaceState({ appGuard: true, tab: 'entry' }, '', location.href);
+    history.pushState({ appGuard: true, tab: 'entry' }, '', location.href);
+  } catch (e) {}
+  window.addEventListener('popstate', function() {
+    if (closeAnyOpenModal()) { try { history.pushState({ appGuard: true }, '', location.href); } catch (e) {} return; }
+    if (tabHistory.length > 1) {
+      tabHistory.pop();
+      const prevTab = tabHistory[tabHistory.length - 1] || 'entry';
+      renderTabOnly(prevTab);
+      try { history.pushState({ appGuard: true, tab: prevTab }, '', location.href); } catch (e) {}
+      return;
+    }
+    if (!confirm('আপনি কি অ্যাপ/ওয়েবসাইট থেকে বের হতে চান?')) {
+      try { history.pushState({ appGuard: true, tab: 'entry' }, '', location.href); } catch (e) {}
+    }
+  });
+}
+
+function renderTabOnly(tabName) {
+  ['entry', 'approvals', 'lottery', 'offer', 'ledger', 'incentive', 'summary'].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+    const btn = document.getElementById(`tab-${t}`);
+    if (btn) btn.className = (t === tabName ? 'tab-active' : 'tab-inactive') + ' px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold border';
+  });
+}
+
+function switchTab(tabName) {
+  renderTabOnly(tabName);
+  if (tabHistory[tabHistory.length - 1] !== tabName) {
+    tabHistory.push(tabName);
+    try { history.pushState({ appGuard: true, tab: tabName }, '', location.href); } catch (e) {}
+  }
+}
+
+function loadFromGoogleSheet() {
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(res => {
+        retailers = (res.retailers || []).map((r, i) => ({
+          ...r,
+          rowIndex: r.rowIndex || (5 + i),
+          lookupKey: `${r.name} [${r.dsr} - ${r.id || 'NO-ID'}]`
+        }));
+        entries = res.entries || [];
+        gifts = res.gifts || {};
+        if (res.winners) lotteryWinners = res.winners;
+        if (res.giftItems) lotteryGiftItems = res.giftItems;
+        if (res.dec31Gifts) dec31ExclusiveGifts = res.dec31Gifts;
+        if (res.payouts) payouts = res.payouts;
+        if (res.audits) audits = res.audits;
+        localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
+        localStorage.setItem('md_cache_entries', JSON.stringify(entries));
+        localStorage.setItem('md_cache_gifts', JSON.stringify(gifts));
+        localStorage.setItem('md_cache_lottery', JSON.stringify(lotteryWinners));
+        localStorage.setItem('md_lottery_gift_items', JSON.stringify(lotteryGiftItems));
+        localStorage.setItem('md_dec31_exclusive_gifts', JSON.stringify(dec31ExclusiveGifts));
+        localStorage.setItem('md_cache_payouts', JSON.stringify(payouts));
+        localStorage.setItem('md_cache_audits', JSON.stringify(audits));
+        setSyncStatus('● Live Synced', 'bg-emerald-600');
+        if (currentUser) refreshAllUI();
+      })
+      .withFailureHandler(() => { loadFromLocalCache(); setSyncStatus('● Offline Cache', 'bg-rose-600'); })
+      .getInitialData();
+  } else {
+    loadFromLocalCache();
+    setSyncStatus('● Preview Mode', 'bg-blue-600');
+  }
+}
+
+function loadFromLocalCache() {
+  retailers = JSON.parse(localStorage.getItem('md_cache_retailers') || '[]');
+  entries = JSON.parse(localStorage.getItem('md_cache_entries') || '[]');
+  gifts = JSON.parse(localStorage.getItem('md_cache_gifts') || '{}');
+  lotteryWinners = JSON.parse(localStorage.getItem('md_cache_lottery') || '[]');
+  lotteryGiftItems = JSON.parse(localStorage.getItem('md_lottery_gift_items') || '[]');
+  payouts = JSON.parse(localStorage.getItem('md_cache_payouts') || '[]');
+  audits = JSON.parse(localStorage.getItem('md_cache_audits') || '[]');
+  if (currentUser) refreshAllUI();
+}
+
+function setSyncStatus(text, cls) {
+  const el = document.getElementById('syncBadge');
+  el.textContent = text;
+  el.className = `text-xs ${cls} px-2.5 py-1 rounded-full font-semibold`;
+}
+
+function getUserObj() { return users[currentUser] || { role: 'SR', dsr: 'MILON', label: 'SR' }; }
+function isAdminUser() { return getUserObj().role === 'ADMIN'; }
+function getScopedRetailers() { const u = getUserObj(); return u.role === 'ADMIN' ? retailers : retailers.filter(r => r.dsr === u.dsr); }
+function getScopedEntries() { const u = getUserObj(); return u.role === 'ADMIN' ? entries : entries.filter(e => e.dsr === u.dsr); }
+
+function applyUserPermissions() {
+  const u = getUserObj();
+  const admin = isAdminUser();
+  document.getElementById('currentUserBadge').textContent = currentUser;
+  document.getElementById('headerTitle').textContent = admin
+    ? `মোহাম্মাদীয়া ডিজিটাল — Admin Portal (${currentUser})`
+    : `মোহাম্মাদীয়া ডিজিটাল — SR Dashboard (${u.dsr})`;
+
+  document.getElementById('btnManagePins').classList.toggle('hidden', !admin);
+  document.getElementById('btnAddRetailer').classList.toggle('hidden', !admin);
+  document.getElementById('btnArchiveMonth').classList.toggle('hidden', !admin);
+  document.getElementById('btnSetOilStock').classList.toggle('hidden', !admin);
+  document.getElementById('btnSetOfferPhotos').classList.toggle('hidden', !admin);
+  document.getElementById('btnSetDec31Gifts').classList.toggle('hidden', !admin);
+  document.getElementById('managerIncentiveSection').classList.toggle('hidden', !admin);
+  document.getElementById('adminLotteryControls').classList.toggle('hidden', !admin);
+  document.getElementById('auditSection').classList.toggle('hidden', !admin);
+
+  const srSelect = document.getElementById('inpSrFilter');
+  if (!admin) { srSelect.value = u.dsr; srSelect.disabled = true; }
+  else { srSelect.disabled = false; }
+}
+
+function refreshAllUI() {
+  if (!currentUser) return;
+  populateRetailerDropdown();
+  refreshAutoInvoice();
+  renderKPIs();
+  renderRecentEntries();
+  renderApprovals();
+  renderAdminLottery();
+  renderOfferTable();
+  renderLedger();
+  renderIncentives();
+  renderSRSummary();
+}
+
+// GIFT POOL + AUTO SCHEDULE + DAILY & 31 DEC 4-TIER LOTTERY + SR DELIVERY
+function persistGiftItemsToSheet() {
+  localStorage.setItem('md_lottery_gift_items', JSON.stringify(lotteryGiftItems));
+  setSyncStatus('Saving Gifts...', 'bg-amber-500');
+  cfPost('/api/lottery/gifts/pool', { giftItems: lotteryGiftItems, actor: currentUser })
+    .then(() => setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600'));
+}
+
+function handleAddLotteryGiftItem(ev) {
+  ev.preventDefault();
+  if (!isAdminUser()) return;
+  const name = document.getElementById('newGiftName').value.trim();
+  const qty = Math.max(parseInt(document.getElementById('newGiftQty').value, 10) || 0, 1);
+  const photo = document.getElementById('newGiftPhoto').value.trim();
+  if (!name) return;
+
+  lotteryGiftItems.push({ id: 'GIFT-' + Date.now(), name, qty, photo });
+  persistGiftItemsToSheet();
+
+  document.getElementById('newGiftName').value = '';
+  document.getElementById('newGiftQty').value = 5;
+  document.getElementById('newGiftPhoto').value = '';
+  document.getElementById('newGiftPrev').classList.add('hidden');
+  onChangeLotDrawDate();
+}
+
+function removeLotteryGiftItem(idx) {
+  if (!isAdminUser()) return;
+  lotteryGiftItems.splice(idx, 1);
+  persistGiftItemsToSheet();
+  onChangeLotDrawDate();
+}
+
+function getAutoGiftForDate(targetDateStr) {
+  if (!lotteryGiftItems.length || !targetDateStr) return null;
+  const startStr = (document.getElementById('lotScheduleStart') && document.getElementById('lotScheduleStart').value) || '2026-12-07';
+  const dTarget = new Date(targetDateStr + 'T00:00:00');
+  const dStart = new Date(startStr + 'T00:00:00');
+  const dayOffset = Math.floor((dTarget - dStart) / (1000 * 60 * 60 * 24));
+  if (dayOffset < 0) return lotteryGiftItems[0];
+
+  let cursor = 0;
+  for (const item of lotteryGiftItems) {
+    const q = Math.max(Number(item.qty) || 0, 0);
+    if (dayOffset < cursor + q) return item;
+    cursor += q;
+  }
+  return lotteryGiftItems[lotteryGiftItems.length - 1];
+}
+
+function onChangeLotDrawDate() {
+  const drawDate = document.getElementById('lotDrawDate').value;
+  const autoGift = getAutoGiftForDate(drawDate);
+  const sel = document.getElementById('lotPrizeSelect');
+  if (autoGift) {
+    document.getElementById('lotPrizeInput').value = autoGift.name;
+    document.getElementById('lotGiftPhotoInput').value = autoGift.photo || '';
+    if (sel) sel.value = '__AUTO__';
+  }
+  renderAdminLottery();
+}
+
+function onSelectLotPrizeDropdown() {
+  const sel = document.getElementById('lotPrizeSelect');
+  const chosenName = sel.value;
+  if (!chosenName || chosenName === '__AUTO__') {
+    onChangeLotDrawDate();
+    return;
+  }
+  const found = lotteryGiftItems.find(g => g.name === chosenName);
+  document.getElementById('lotPrizeInput').value = chosenName;
+  document.getElementById('lotGiftPhotoInput').value = (found && found.photo) ? found.photo : '';
+}
+
+function syncLotteryGiftDropdown() {
+  const sel = document.getElementById('lotPrizeSelect');
+  if (!sel) return;
+  const curVal = sel.value;
+  const drawDate = document.getElementById('lotDrawDate').value;
+  const autoGift = getAutoGiftForDate(drawDate);
+  const opts = [`<option value="__AUTO__">⚡ Auto (${autoGift ? autoGift.name : 'Default'})</option>`];
+  lotteryGiftItems.forEach(g => opts.push(`<option value="${g.name}">${g.name} (Qty: ${g.qty})</option>`));
+  sel.innerHTML = opts.join('');
+  if (curVal && Array.from(sel.options).some(o => o.value === curVal)) sel.value = curVal;
+
+  const totalGiftQty = lotteryGiftItems.reduce((s, g) => s + (Number(g.qty) || 0), 0);
+  const listEl = document.getElementById('lotteryGiftItemsList');
+  if (listEl) {
+    listEl.innerHTML = lotteryGiftItems.length
+      ? `<span class="font-bold text-slate-700 self-center">মোট গিফট পুল: ${totalGiftQty} দিন →</span>` + lotteryGiftItems.map((g, idx) => `
+          <span class="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1 rounded-full font-bold">
+            <span>🎁 ${g.name} (${g.qty})</span>
+            <button type="button" onclick="removeLotteryGiftItem(${idx})" class="text-rose-600 font-extrabold">✕</button>
+          </span>
+        `).join('')
+      : '<span class="text-slate-500">এখনো গিফট আইটেম ও Qty যোগ করা হয়নি।</span>';
+  }
+}
+
+function getEligibleLotteryRetailers(monthStr) {
+  const m = monthStr || '2026-12';
+  return retailers.map(r => {
+    const qty = entries.filter(e => e.lookupKey === r.lookupKey && e.status === 'Approved' && e.date.startsWith(m)).reduce((s, e) => s + (Number(e.qty) || 0), 0);
+    return { ...r, monthQty: qty };
+  }).filter(x => x.monthQty >= 5);
+}
+
+function canManageLotteryRow(w) {
+  if (isAdminUser()) return true;
+  const u = getUserObj();
+  return u.role === 'SR' && w.dsr === u.dsr;
+}
+
+function renderAdminLottery() {
+  const admin = isAdminUser();
+  const u = getUserObj();
+  if (admin) {
+    syncLotteryGiftDropdown();
+    const dtEl = document.getElementById('lotDrawDate');
+    const monthStr = (dtEl.value || '2026-12').slice(0, 7);
+    const eligible = getEligibleLotteryRetailers(monthStr);
+    document.getElementById('lotEligibleSummary').textContent = `Eligible (${monthStr}, ≥5 Pcs): ${eligible.length} দোকান`;
+  }
+
+  const visibleWinners = lotteryWinners
+    .map((w, realIdx) => ({ w, realIdx }))
+    .filter(({ w }) => admin || w.dsr === u.dsr)
+    .reverse();
+
+  document.getElementById('adminLotteryBody').innerHTML = visibleWinners.map(({ w, realIdx }) => {
+    const init = (w.retailerName || 'M').charAt(0).toUpperCase();
+    const retThumb = w.retailerPhoto ? `<img src="${w.retailerPhoto}" class="w-9 h-9 rounded-lg object-cover border" onerror="this.style.display='none'" />` : `<div class="w-9 h-9 rounded-lg bg-[#1F3A4D] text-amber-300 font-bold flex items-center justify-center">${init}</div>`;
+    const giftThumb = w.giftPhoto ? `<img src="${w.giftPhoto}" class="w-9 h-9 rounded-lg object-cover border" onerror="this.style.display='none'" />` : `<div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">🎁</div>`;
+    const delivThumb = w.deliveryPhoto ? `<img src="${w.deliveryPhoto}" class="w-8 h-8 rounded object-cover border border-emerald-300 ml-1" onerror="this.style.display='none'" />` : '';
+
+    return `
+      <tr class="border-b hover:bg-slate-50">
+        <td class="p-2 font-bold">${w.date}</td>
+        <td class="p-2"><div class="flex items-center gap-2">${retThumb}<div><div class="font-bold">${w.retailerName}</div><div class="text-[11px] text-slate-500">${w.market}</div></div></div></td>
+        <td class="p-2 font-bold">${w.dsr}</td>
+        <td class="p-2 text-right font-bold text-emerald-700">${w.qualifiedQty} Pcs</td>
+        <td class="p-2"><div class="flex items-center gap-2">${giftThumb}<span class="font-bold text-blue-900">${w.prize}</span>${delivThumb}</div></td>
+        <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${w.status}</span></td>
+        <td class="p-2 text-center space-x-1 whitespace-nowrap">
+          ${admin ? `<button onclick="openLotteryEditModal(${realIdx})" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
+          ${canManageLotteryRow(w) ? `<button onclick="openSrDeliveryModal(${realIdx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">📸 Deliver</button>` : '-'}
+        </td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">কোনো লটারি বিজয়ী রেকর্ড পাওয়া যায়নি</td></tr>';
+}
+
+function runLotterySpinAnimation(titleText, giftText, candidates, onComplete) {
+  const modal = document.getElementById('lotterySpinnerModal');
+  const titleEl = document.getElementById('spinnerTitle');
+  const nameEl = document.getElementById('spinnerShopName');
+  const metaEl = document.getElementById('spinnerShopMeta');
+  const giftEl = document.getElementById('spinnerGiftText');
+
+  if (!modal || !candidates || !candidates.length) {
+    if (onComplete) onComplete();
+    return;
+  }
+
+  titleEl.textContent = titleText || 'বিজয়ী নির্বাচন চলছে...';
+  giftEl.textContent = giftText ? `🎁 গিফট: ${giftText}` : '';
+  modal.classList.remove('hidden');
+
+  let ticks = 0;
+  const totalTicks = 24;
+  const interval = setInterval(() => {
+    const sample = candidates[Math.floor(Math.random() * candidates.length)];
+    nameEl.textContent = sample.name || sample.retailerName || '---';
+    metaEl.textContent = `SR: ${sample.dsr || ''} • ${sample.market || ''} • ${sample.monthQty ?? sample.soldQty ?? 0} Pcs`;
+    ticks++;
+    if (ticks >= totalTicks) {
+      clearInterval(interval);
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        if (onComplete) onComplete();
+      }, 600);
+    }
+  }, 105);
+}
+
+function drawDailyLotteryWinner() {
+  if (!isAdminUser()) return;
+  const drawDate = document.getElementById('lotDrawDate').value || new Date().toISOString().slice(0, 10);
+  if (drawDate === '2026-12-31') return drawDec31ExclusiveFourWinners();
+
+  const autoGift = getAutoGiftForDate(drawDate);
+  const prize = document.getElementById('lotPrizeInput').value.trim() || (autoGift && autoGift.name) || 'ডিসেম্বর ধামাকা লটারি গিফট';
+  const giftPhoto = document.getElementById('lotGiftPhotoInput').value.trim() || (autoGift && autoGift.photo) || '';
+  const monthStr = drawDate.slice(0, 7);
+
+  if (lotteryWinners.some(w => w.date === drawDate) && !confirm(`${drawDate} তারিখের বিজয়ী ইতিমধ্যে নির্ধারিত আছে। পরিবর্তন করবেন?`)) return;
+
+  const wonRegularKeys = new Set(
+    lotteryWinners
+      .filter(w => w.date !== '2026-12-31' && w.date !== drawDate && (!monthStr || w.date.startsWith(monthStr)))
+      .map(w => w.lookupKey)
+  );
+  const pool = getEligibleLotteryRetailers(monthStr).filter(r => !wonRegularKeys.has(r.lookupKey));
+  if (!pool.length) return alert(`${monthStr} মাসে অন্তত ৫ পিস Approved সেল সম্পন্ন এমন নতুন যোগ্য রিটেইলার নেই (যারা আগে রেগুলার গিফট পাননি)!`);
+
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  runLotterySpinAnimation(`🎰 রেগুলার লটারি (${drawDate})`, prize, pool, () => {
+    saveLotteryRecord({
+      date: drawDate, month: monthStr, tier: '',
+      lookupKey: picked.lookupKey, dsr: picked.dsr, retailerName: picked.name, market: picked.market,
+      qualifiedQty: picked.monthQty, prize, retailerPhoto: picked.photoUrl || '', giftPhoto,
+      status: 'Selected', updatedBy: currentUser
+    });
+    alert(`🎉 রেগুলার বিজয়ী: ${picked.name} (${picked.dsr}) — ${picked.monthQty} Pcs\n🎁 গিফট: ${prize}`);
+  });
+}
+
+function drawDec31ExclusiveFourWinners() {
+  if (!isAdminUser()) return;
+  const drawDate = '2026-12-31';
+  const tiers = [
+    { minQty: 180, label: '১৮০ পিস স্ল্যাব' },
+    { minQty: 90,  label: '৯০ পিস স্ল্যাব' },
+    { minQty: 45,  label: '৪৫ পিস স্ল্যাব' },
+    { minQty: 25,  label: '২৫ পিস স্ল্যাব' }
+  ];
+
+  const pickedKeysOnDec31 = new Set(lotteryWinners.filter(w => w.date === drawDate).map(w => w.lookupKey));
+  const summaryLines = [];
+  const allQualifiedCandidates = retailers.map(r => getRetailerStats(r.lookupKey)).filter(st => st.soldQty >= 25 && st.due <= 0);
+
+  const executeFourDraw = () => {
+    tiers.forEach(t => {
+      const slabGift = dec31ExclusiveGifts[String(t.minQty)] || { name: `${t.minQty} পিস এক্সক্লুসিভ গিফট`, photo: '' };
+      const pool = retailers
+        .map(r => getRetailerStats(r.lookupKey))
+        .filter(st => st.soldQty >= t.minQty && st.due <= 0 && !pickedKeysOnDec31.has(st.lookupKey));
+
+      if (pool.length) {
+        const winner = pool[Math.floor(Math.random() * pool.length)];
+        pickedKeysOnDec31.add(winner.lookupKey);
+        saveLotteryRecord({
+          date: drawDate, month: '2026-12', tier: t.label,
+          lookupKey: winner.lookupKey, dsr: winner.dsr, retailerName: winner.name, market: winner.market,
+          qualifiedQty: winner.soldQty, prize: slabGift.name, retailerPhoto: winner.photoUrl || '', giftPhoto: slabGift.photo || '',
+          status: 'Selected', updatedBy: currentUser
+        });
+        summaryLines.push(`✅ ${t.label}: ${winner.name} (${winner.dsr}) — ${winner.soldQty} Pcs, Due ৳0 → ${slabGift.name}`);
+      } else {
+        summaryLines.push(`⚠️ ${t.label}: যোগ্য রিটেইলার নেই (≥${t.minQty} Pcs ও Due ৳0 শর্তে)`);
+      }
+    });
+    renderAdminLottery();
+    alert('👑 ৩১ ডিসেম্বর ২০২৬ এক্সক্লুসিভ ৪-টিয়ার লটারি ফলাফল:\n\n' + summaryLines.join('\n'));
+  };
+
+  if (allQualifiedCandidates.length) {
+    runLotterySpinAnimation('👑 ৩১ ডিসেম্বর এক্সক্লুসিভ ৪-টিয়ার লটারি (Due = ৳0)', '১৮০ / ৯০ / ৪৫ / ২৫ পিস স্ল্যাব গিফট', allQualifiedCandidates, executeFourDraw);
+  } else {
+    executeFourDraw();
+  }
+}
+
+function openDec31GiftUploadModal() {
+  if (!isAdminUser()) return;
+  ['180', '90', '45', '25'].forEach(s => {
+    const g = dec31ExclusiveGifts[s] || {};
+    document.getElementById('dec31Name' + s).value = g.name || '';
+    document.getElementById('dec31Photo' + s).value = g.photo || '';
+    const prev = document.getElementById('dec31Prev' + s);
+    if (g.photo) { prev.src = g.photo; prev.classList.remove('hidden'); }
+    else prev.classList.add('hidden');
+  });
+  document.getElementById('dec31GiftModal').classList.remove('hidden');
+}
+
+function handleSaveDec31Gifts(ev) {
+  ev.preventDefault();
+  if (!isAdminUser()) return;
+  ['180', '90', '45', '25'].forEach(s => {
+    dec31ExclusiveGifts[s] = {
+      ...dec31ExclusiveGifts[s],
+      name: document.getElementById('dec31Name' + s).value.trim(),
+      photo: document.getElementById('dec31Photo' + s).value.trim()
+    };
+  });
+  localStorage.setItem('md_dec31_exclusive_gifts', JSON.stringify(dec31ExclusiveGifts));
+  setSyncStatus('Saving 31 Dec Gifts...', 'bg-amber-500');
+  cfPost('/api/lottery/gifts/dec31', { dec31Gifts: dec31ExclusiveGifts, actor: currentUser })
+    .then(() => setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600'));
+  document.getElementById('dec31GiftModal').classList.add('hidden');
+  alert('✅ ৩১ ডিসেম্বরের ৪টি স্ল্যাবের গিফট ও ছবি সেভ হয়েছে! রিটেইলার ড্যাশবোর্ডের উপরে এটি দেখাবে।');
+}
+
+function openSrDeliveryModal(idx) {
+  const w = lotteryWinners[idx];
+  if (!w || !canManageLotteryRow(w)) return;
+  document.getElementById('delivLotIdx').value = idx;
+  document.getElementById('delivWinnerSummary').innerHTML = `
+    <div>📅 তারিখ: ${w.date} • SR: ${w.dsr}</div>
+    <div>🏪 দোকান: ${w.retailerName} (${w.market})</div>
+    <div class="text-emerald-700">🎁 গিফট: ${w.prize}</div>
+  `;
+  const urlInp = document.getElementById('delivPhotoUrl');
+  const prev = document.getElementById('delivPhotoPrev');
+  urlInp.value = w.deliveryPhoto || '';
+  if (w.deliveryPhoto) { prev.src = w.deliveryPhoto; prev.classList.remove('hidden'); }
+  else prev.classList.add('hidden');
+  document.getElementById('srDeliveryModal').classList.remove('hidden');
+}
+
+function handleConfirmGiftDelivery(ev) {
+  ev.preventDefault();
+  const idx = Number(document.getElementById('delivLotIdx').value);
+  const w = lotteryWinners[idx];
+  if (!w || !canManageLotteryRow(w)) return;
+  const photoVal = document.getElementById('delivPhotoUrl').value.trim();
+  if (!photoVal && !confirm('ছবি ছাড়াই কি গিফট Delivered মার্ক করতে চান?')) return;
+
+  w.status = 'Delivered';
+  w.deliveryPhoto = photoVal;
+  w.deliveredBy = currentUser;
+  w.updatedBy = currentUser;
+  saveLotteryRecord(w);
+  document.getElementById('srDeliveryModal').classList.add('hidden');
+}
+
+function openLotteryEditModal(idx) {
+  if (!isAdminUser()) return;
+  document.getElementById('editLotIdx').value = idx;
+  const sel = document.getElementById('editLotRetailer');
+  sel.innerHTML = retailers.map(r => `<option value="${r.lookupKey}">${r.lookupKey} — ${r.market}</option>`).join('');
+  if (idx >= 0 && lotteryWinners[idx]) {
+    const w = lotteryWinners[idx];
+    document.getElementById('editLotDate').value = w.date;
+    document.getElementById('editLotTier').value = w.tier || '';
+    sel.value = w.lookupKey;
+    document.getElementById('editLotQty').value = w.qualifiedQty;
+    document.getElementById('editLotStatus').value = w.status || 'Selected';
+    document.getElementById('editLotPrize').value = w.prize;
+    document.getElementById('editLotRetPhoto').value = w.retailerPhoto || '';
+    document.getElementById('editLotGiftPhoto').value = w.giftPhoto || '';
+  } else {
+    document.getElementById('editLotDate').value = document.getElementById('lotDrawDate').value || new Date().toISOString().slice(0, 10);
+    document.getElementById('editLotTier').value = '';
+    document.getElementById('editLotStatus').value = 'Selected';
+    document.getElementById('editLotPrize').value = document.getElementById('lotPrizeInput').value || 'ডিসেম্বর ধামাকা লটারি গিফট';
+    document.getElementById('editLotGiftPhoto').value = document.getElementById('lotGiftPhotoInput').value || '';
+    onPickEditLotRetailer();
+  }
+  document.getElementById('lotteryModal').classList.remove('hidden');
+}
+
+function onPickEditLotRetailer() {
+  const key = document.getElementById('editLotRetailer').value;
+  const r = retailers.find(x => x.lookupKey === key);
+  const dt = document.getElementById('editLotDate').value || '2026-12-07';
+  const m = dt.slice(0, 7);
+  document.getElementById('editLotQty').value = entries.filter(e => e.lookupKey === key && e.status === 'Approved' && e.date.startsWith(m)).reduce((s, e) => s + (Number(e.qty) || 0), 0);
+  if (r) document.getElementById('editLotRetPhoto').value = r.photoUrl || '';
+}
+
+function handleSaveLotteryEdit(ev) {
+  ev.preventDefault();
+  if (!isAdminUser()) return;
+  const key = document.getElementById('editLotRetailer').value;
+  const r = retailers.find(x => x.lookupKey === key);
+  if (!r) return;
+  const drawDate = document.getElementById('editLotDate').value;
+  saveLotteryRecord({
+    date: drawDate, month: drawDate.slice(0, 7), tier: document.getElementById('editLotTier').value || '',
+    lookupKey: r.lookupKey, dsr: r.dsr, retailerName: r.name, market: r.market,
+    qualifiedQty: Number(document.getElementById('editLotQty').value) || 0,
+    prize: document.getElementById('editLotPrize').value.trim(),
+    retailerPhoto: document.getElementById('editLotRetPhoto').value.trim(),
+    giftPhoto: document.getElementById('editLotGiftPhoto').value.trim(),
+    status: document.getElementById('editLotStatus').value, updatedBy: currentUser
+  });
+  document.getElementById('lotteryModal').classList.add('hidden');
+}
+
+function saveLotteryRecord(item) {
+  const existingIdx = lotteryWinners.findIndex(w =>
+    item.date === '2026-12-31' ? (w.date === item.date && w.lookupKey === item.lookupKey) : (w.date === item.date)
+  );
+  if (existingIdx >= 0) lotteryWinners[existingIdx] = { ...lotteryWinners[existingIdx], ...item };
+  else lotteryWinners.push(item);
+
+  localStorage.setItem('md_cache_lottery', JSON.stringify(lotteryWinners));
+  cfPost('/api/lottery/winner', { winner: item, actor: currentUser });
+  renderAdminLottery();
+}
+
+function getLotteryLinkUrl(callback) {
+  const buildUrl = (href) => {
+    const base = (href && href.includes('/exec')) ? href.split('?')[0].replace(/\/+$/, '') : LOTTERY_EXEC_BASE_URL;
+    return `${base}?page=lottery`;
+  };
+  if (typeof google !== 'undefined' && google.script && google.script.url && google.script.url.getLocation) {
+    google.script.url.getLocation(loc => callback(buildUrl(loc && loc.href)));
+    return;
+  }
+  callback(buildUrl(window.location.href));
+}
+
+function openRetailerLotteryPage() {
+  const lotUrl = window.location.origin + '/lottery.html';
+  const win = window.open(lotUrl, '_blank', 'noopener,noreferrer');
+  if (!win) window.location.href = lotUrl;
+}
+
+function copyRetailerLotteryLink() {
+  const lotUrl = window.location.origin + '/lottery.html';
+  const ta = document.createElement('textarea');
+  ta.value = lotUrl;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  if (ok) alert('রিটেইলার লটারি লিংক কপি হয়েছে:\n' + lotUrl);
+  else window.prompt('নিচের লিংকটি কপি করুন:', lotUrl);
+}
+
+// OFFER SLAB GALLERY & STOCK
+function renderOfferSlabGallery(scopedRetailers) {
+  const slabs = [
+    { key: '5',  title: '১ম স্ল্যাব (২৫ পিস)',  gift: '৫ লিটার সয়াবিন তেল',  oil: 5 },
+    { key: '10', title: '২য় স্ল্যাব (৪৫ পিস)',  gift: '১০ লিটার সয়াবিন তেল', oil: 10 },
+    { key: '20', title: '৩য় স্ল্যাব (৯০ পিস)',  gift: '২০ লিটার সয়াবিন তেল', oil: 20 },
+    { key: '40', title: '৪র্থ স্ল্যাব (১৮০ পিস)', gift: '৪০ লিটার সয়াবিন তেল', oil: 40 }
+  ];
+  document.getElementById('offerSlabGallery').innerHTML = slabs.map(s => {
+    const count = scopedRetailers.filter(x => x.oil === s.oil).length;
+    const imgUrl = offerSlabPhotos[s.key] || '';
+    const imgHtml = imgUrl ? `<img src="${imgUrl}" class="w-12 h-12 rounded-xl object-cover border border-white/30 shrink-0 bg-white" onerror="this.style.display='none'" />` : `<div class="w-12 h-12 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-xl shrink-0">🛢️</div>`;
+    return `
+      <div class="bg-white/10 border border-white/15 p-2.5 rounded-xl flex items-center gap-2.5">
+        ${imgHtml}
+        <div class="min-w-0">
+          <div class="text-[11px] text-amber-300 font-bold">${s.title}</div>
+          <div class="font-extrabold text-white truncate">${s.gift}</div>
+          <div class="text-[10px] text-emerald-200 mt-0.5">অর্জনকারী: <strong>${count} দোকান</strong></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openOfferGiftPhotoModal() {
+  if (!isAdminUser()) return;
+  ['5', '10', '20', '40'].forEach(k => {
+    const inp = document.getElementById('slabPhoto' + k);
+    const prev = document.getElementById('slabPrev' + k);
+    inp.value = offerSlabPhotos[k] || '';
+    if (offerSlabPhotos[k]) { prev.src = offerSlabPhotos[k]; prev.classList.remove('hidden'); }
+    else prev.classList.add('hidden');
+  });
+  document.getElementById('offerPhotoModal').classList.remove('hidden');
+}
+
+function saveOfferSlabPhotos(ev) {
+  ev.preventDefault();
+  if (!isAdminUser()) return;
+  ['5', '10', '20', '40'].forEach(k => offerSlabPhotos[k] = (document.getElementById('slabPhoto' + k).value || '').trim());
+  localStorage.setItem('md_offer_slab_photos', JSON.stringify(offerSlabPhotos));
+  document.getElementById('offerPhotoModal').classList.add('hidden');
+  renderOfferTable();
+}
+
+function updateOilStock() {
+  if (!isAdminUser()) return;
+  const val = prompt('অফিসে মোট কত লিটার সয়াবিন তেল স্টক আছে?', oilStockTotal);
+  if (val === null || isNaN(val)) return;
+  oilStockTotal = Math.max(Number(val), 0);
+  localStorage.setItem('md_oil_stock_total', String(oilStockTotal));
+  renderOfferTable();
+}
+
+function setOfferFilter(flt) { offerFilter = flt; renderOfferTable(); }
+
+function renderOfferTable() {
+  const admin = isAdminUser();
+  const scoped = getScopedRetailers().map(r => {
+    const st = getRetailerStats(r.lookupKey);
+    const g = gifts[r.lookupKey] || { delivered: false };
+    let statusCode = 'IN_PROGRESS';
+    if (st.oil > 0) statusCode = g.delivered ? 'DELIVERED' : (st.due > 0 ? 'DUE_PENDING' : 'GIFT_PENDING');
+    const remToNext = st.nextTarget > 0 ? st.nextTarget - st.soldQty : 0;
+    return { ...st, g, statusCode, remToNext };
+  });
+
+  renderOfferSlabGallery(scoped);
+  const totalEligibleOil = scoped.reduce((s, x) => s + x.oil, 0);
+  const deliveredOil = scoped.filter(x => x.statusCode === 'DELIVERED').reduce((s, x) => s + x.oil, 0);
+  const dueHoldOil = scoped.filter(x => x.statusCode === 'DUE_PENDING').reduce((s, x) => s + x.oil, 0);
+  const readyPendingOil = scoped.filter(x => x.statusCode === 'GIFT_PENDING').reduce((s, x) => s + x.oil, 0);
+  document.getElementById('oilTotalEligible').textContent = `${totalEligibleOil} L`;
+  document.getElementById('oilDelivered').textContent = `${deliveredOil} L`;
+  document.getElementById('oilDueHold').textContent = `${dueHoldOil} L`;
+  document.getElementById('oilStockLeft').textContent = `${Math.max(oilStockTotal - deliveredOil, 0)} L`;
+  document.getElementById('oilStockNote').textContent = `Total Stock: ${oilStockTotal} L • Ready Gift: ${readyPendingOil} L`;
+
+  const rows = scoped.filter(x => {
+    if (offerFilter === 'GIFT_PENDING') return x.statusCode === 'GIFT_PENDING';
+    if (offerFilter === 'DUE_PENDING') return x.statusCode === 'DUE_PENDING';
+    if (offerFilter === 'DELIVERED') return x.statusCode === 'DELIVERED';
+    if (offerFilter === 'NEAR_SLAB') return x.remToNext > 0 && x.remToNext <= 5;
+    return true;
+  });
+
+  document.getElementById('offerTableBody').innerHTML = rows.map(x => `
+    <tr class="border-b hover:bg-slate-50">
+      <td class="p-2 font-bold">${x.dsr}</td>
+      <td class="p-2"><div class="font-bold">${x.name}</div><div class="text-[11px] text-slate-500">${x.market}</div></td>
+      <td class="p-2 text-right font-extrabold">${x.soldQty} Pcs</td>
+      <td class="p-2 text-center font-bold">${x.invCount}/2</td>
+      <td class="p-2 text-right font-bold ${x.due > 0 ? 'text-rose-600' : 'text-emerald-700'}">৳${x.due.toLocaleString()}</td>
+      <td class="p-2 font-bold text-blue-800">${x.oil > 0 ? `🛢️ ${x.oil}L সয়াবিন তেল` : `আর ${x.remToNext} Pcs বাকি`}</td>
+      <td class="p-2 text-center">${x.statusCode}</td>
+      <td class="p-2 text-center space-x-1">
+        ${admin && x.oil > 0 ? `<button onclick="toggleGiftDelivery('${x.lookupKey}')" class="bg-[#1F3A4D] text-white px-2 py-0.5 rounded font-bold">${x.g.delivered ? 'Undo' : 'Deliver'}</button>` : '-'}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function toggleGiftDelivery(lookupKey) {
+  const cur = gifts[lookupKey] || { delivered: false };
+  const nextState = !cur.delivered;
+  const note = nextState ? (prompt('গিফট গ্রহণকারীর নাম/নোট লিখুন:', 'Delivered') || 'Delivered') : '';
+  const dt = nextState ? new Date().toISOString().slice(0, 10) : '';
+  gifts[lookupKey] = { delivered: nextState, date: dt, note, updatedBy: currentUser };
+  localStorage.setItem('md_cache_gifts', JSON.stringify(gifts));
+  cfPost('/api/gift/status', { lookupKey, delivered: nextState, date: dt, note, updatedBy: currentUser });
+  renderOfferTable();
+}
+
+// DAILY ENTRY & RETAILER STATS
+function refreshAutoInvoice() {
+  const chk = document.getElementById('chkManualInv');
+  const inp = document.getElementById('inpInvoice');
+  if (!inp) return;
+  if (chk && chk.checked) {
+    inp.readOnly = false;
+    return;
+  }
+  inp.readOnly = true;
+  const dtEl = document.getElementById('inpDate');
+  const dt = (dtEl && dtEl.value) ? dtEl.value : new Date().toISOString().slice(0, 10);
+  const ym = dt.slice(2, 4) + dt.slice(5, 7);
+  const qtyVal = Number(document.getElementById('inpQty')?.value) || 0;
+  const amtVal = Number(document.getElementById('inpSaleAmt')?.value) || 0;
+  const isDueOnly = (qtyVal === 0 && amtVal === 0);
+  const prefix = isDueOnly ? `COL-${ym}-` : `MD-${ym}-`;
+
+  let maxNum = 0;
+  const allKnown = Array.isArray(entries) ? entries : [];
+  allKnown.forEach(e => {
+    const inv = String(e.invoiceNo || e.invoice_no || '').trim().toUpperCase();
+    if (inv.startsWith(prefix)) {
+      const tail = inv.slice(prefix.length).replace(/[^0-9]/g, '');
+      const n = parseInt(tail, 10);
+      if (!isNaN(n) && n > maxNum) maxNum = n;
+    }
+  });
+
+  inp.value = prefix + String(maxNum + 1).padStart(4, '0');
+  if (typeof checkEntryWarnings === 'function') checkEntryWarnings();
+}
+
+function toggleManualInvoice() {
+  const chk = document.getElementById('chkManualInv').checked;
+  const inp = document.getElementById('inpInvoice');
+  inp.readOnly = !chk;
+  if (!chk) refreshAutoInvoice(); else inp.focus();
+}
+
+function setEntryMode(mode) {
+  if (mode === 'due') { document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; }
+  refreshAutoInvoice(); updateLiveCalc();
+}
+
+function populateRetailerDropdown() {
+  const srFlt = document.getElementById('inpSrFilter').value;
+  const q = (document.getElementById('inpSearchShop').value || '').toLowerCase();
+  const sel = document.getElementById('inpRetailer');
+  const list = getScopedRetailers().filter(r => (srFlt === 'ALL' || r.dsr === srFlt) && (!q || r.lookupKey.toLowerCase().includes(q) || r.market.toLowerCase().includes(q)));
+  sel.innerHTML = list.map(r => `<option value="${r.lookupKey}">${r.lookupKey} — ${r.market}</option>`).join('');
+  onSelectRetailer();
+}
+
+function calcDueAgeDays(lookupKey) {
+  const shopEntries = entries.filter(e => e.lookupKey === lookupKey && e.status !== 'Rejected' && e.date);
+  if (!shopEntries.length) return 0;
+  const earliest = shopEntries.map(e => new Date(e.date + 'T00:00:00')).sort((a, b) => a - b)[0];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return Math.max(Math.floor((today - earliest) / (1000 * 60 * 60 * 24)), 0);
+}
+
+function getRetailerStats(lookupKey) {
+  const r = retailers.find(x => x.lookupKey === lookupKey) || { target: 0, market: '-', owner: '-', dsr: '', name: '', bkash: '', photoUrl: '' };
+  const approved = entries.filter(e => e.lookupKey === lookupKey && e.status === 'Approved');
+  const soldQty = approved.reduce((s, e) => s + e.qty, 0);
+  const saleAmt = approved.reduce((s, e) => s + e.saleAmount, 0);
+  const cashPaid = approved.reduce((s, e) => s + e.cashPaid, 0);
+  const due = saleAmt - cashPaid;
+  const dueAge = due > 0 ? calcDueAgeDays(lookupKey) : 0;
+  const invoices = new Set(approved.filter(e => e.qty > 0 && e.invoiceNo).map(e => e.invoiceNo));
+  let slab = 'No Slab Yet', oil = 0, nextTarget = 25;
+  if (soldQty >= 180) { slab = '৪র্থ স্ল্যাব (180 Pcs)'; oil = 40; nextTarget = 0; }
+  else if (soldQty >= 90) { slab = '৩য় স্ল্যাব (90 Pcs)'; oil = 20; nextTarget = 180; }
+  else if (soldQty >= 45) { slab = '২য় স্ল্যাব (45 Pcs)'; oil = 10; nextTarget = 90; }
+  else if (soldQty >= 25) { slab = '১ম স্ল্যাব (25 Pcs)'; oil = 5; nextTarget = 45; }
+  return { ...r, soldQty, saleAmt, cashPaid, due, dueAge, invCount: invoices.size, slab, oil, nextTarget };
+}
+
+function onSelectRetailer() {
+  const key = document.getElementById('inpRetailer').value;
+  if (!key) return;
+  const st = getRetailerStats(key);
+  document.getElementById('infoMarket').textContent = st.market;
+  document.getElementById('infoOwner').textContent = st.owner || '-';
+  document.getElementById('infoTargetSold').textContent = `${st.target} / ${st.soldQty} Pcs`;
+  document.getElementById('infoDue').textContent = `৳${st.due.toLocaleString()}${st.due > 0 ? ` (${st.dueAge}d)` : ''}`;
+  document.getElementById('infoOffer').textContent = st.oil > 0 ? `${st.slab} → ${st.oil}L তেল` : `আর ${25 - st.soldQty} Pcs বাকি (5L তেল)`;
+  updateLiveCalc();
+}
+
+function updateLiveCalc() {
+  const key = document.getElementById('inpRetailer').value;
+  const st = key ? getRetailerStats(key) : { due: 0 };
+  const saleAmt = Number(document.getElementById('inpSaleAmt').value) || 0;
+  const cashPaid = Number(document.getElementById('inpCashPaid').value) || 0;
+  const entryDue = saleAmt - cashPaid;
+  document.getElementById('calcEntryDue').textContent = `৳${entryDue.toLocaleString()}`;
+  document.getElementById('calcNewTotalDue').textContent = `৳${(st.due + entryDue).toLocaleString()}`;
+  refreshAutoInvoice();
+  checkEntryWarnings();
+}
+
+function checkEntryWarnings() {
+  const key = document.getElementById('inpRetailer').value;
+  const st = key ? getRetailerStats(key) : { due: 0 };
+  const inv = (document.getElementById('inpInvoice').value || '').trim();
+  const saleAmt = Number(document.getElementById('inpSaleAmt').value) || 0;
+  const cashPaid = Number(document.getElementById('inpCashPaid').value) || 0;
+  const allowedMaxCash = Math.max(st.due, 0) + saleAmt;
+  const warnings = [];
+  if (inv && entries.some(e => e.invoiceNo && e.invoiceNo.toLowerCase() === inv.toLowerCase() && e.status !== 'Rejected')) {
+    warnings.push(`🚫 ডুপ্লিকেট ইনভয়েস সতর্কতা: "${inv}" নম্বরটি ইতিমধ্যে ব্যবহৃত হয়েছে!`);
+  }
+  if (cashPaid > allowedMaxCash) {
+    warnings.push(`⚠️ অতিরিক্ত ক্যাশ সতর্কতা: মোট পাওনা (৳${allowedMaxCash.toLocaleString()}) থেকে ৳${(cashPaid - allowedMaxCash).toLocaleString()} বেশি জমা হচ্ছে!`);
+  }
+  const box = document.getElementById('entryAlertBox');
+  if (warnings.length) { box.innerHTML = warnings.map(w => `<div>${w}</div>`).join(''); box.classList.remove('hidden'); }
+  else box.classList.add('hidden');
+  return warnings;
+}
+
+function handleSaveEntry(ev) {
+  ev.preventDefault();
+  const key = document.getElementById('inpRetailer').value;
+  const r = retailers.find(x => x.lookupKey === key);
+  if (!r) return alert('দয়া করে একটি রিটেইলার নির্বাচন করুন!');
+  const warnings = checkEntryWarnings();
+  if (warnings.length && !confirm(`${warnings.join('\n')}\n\nতবুও কি এন্ট্রিটি সেভ করতে চান?`)) return;
+
+  const admin = isAdminUser();
+  const payload = {
+    id: 'TXN-' + Date.now(), date: document.getElementById('inpDate').value, lookupKey: r.lookupKey,
+    retailerId: r.id, dsr: r.dsr, retailerName: r.name, market: r.market,
+    qty: Number(document.getElementById('inpQty').value) || 0,
+    saleAmount: Number(document.getElementById('inpSaleAmt').value) || 0,
+    cashPaid: Number(document.getElementById('inpCashPaid').value) || 0,
+    invoiceNo: document.getElementById('inpInvoice').value.trim(),
+    status: admin ? 'Approved' : 'Pending', enteredBy: currentUser, approvedBy: admin ? currentUser : '',
+    note: document.getElementById('inpNote').value.trim()
+  };
+  entries.unshift(payload);
+  localStorage.setItem('md_cache_entries', JSON.stringify(entries));
+  setSyncStatus('Saving...', 'bg-amber-500');
+  cfPost('/api/entry/save', payload).then(() => setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600'));
+  document.getElementById('inpQty').value = 0; document.getElementById('inpSaleAmt').value = 0; document.getElementById('inpCashPaid').value = 0; document.getElementById('inpNote').value = '';
+  refreshAllUI();
+  if (window._printAfterSave) showMemo(payload.id);
+}
+
+function renderKPIs() {
+  const rList = getScopedRetailers();
+  const eList = getScopedEntries();
+  const approved = eList.filter(e => e.status === 'Approved');
+  const pending = eList.filter(e => e.status === 'Pending');
+  const totTarget = rList.reduce((s, r) => s + r.target, 0);
+  const totSold = approved.reduce((s, e) => s + e.qty, 0);
+  const totSale = approved.reduce((s, e) => s + e.saleAmount, 0);
+  const totCash = approved.reduce((s, e) => s + e.cashPaid, 0);
+  let maxAge = 0;
+  rList.forEach(r => { const st = getRetailerStats(r.lookupKey); if (st.due > 0 && st.dueAge > maxAge) maxAge = st.dueAge; });
+
+  document.getElementById('kpiTarget').textContent = `${totTarget.toLocaleString()} Pcs`;
+  document.getElementById('kpiShops').textContent = `${rList.length} Retailers`;
+  document.getElementById('kpiSold').textContent = `${totSold.toLocaleString()} Pcs`;
+  document.getElementById('kpiPendingQty').textContent = `Pending: ${pending.reduce((s, e) => s + e.qty, 0).toLocaleString()} Pcs`;
+  document.getElementById('kpiRem').textContent = `${Math.max(totTarget - totSold, 0).toLocaleString()} Pcs`;
+  document.getElementById('kpiAchPct').textContent = `${totTarget ? ((totSold / totTarget) * 100).toFixed(1) : 0}% Achieved`;
+  document.getElementById('kpiSaleAmt').textContent = `৳${totSale.toLocaleString()}`;
+  document.getElementById('kpiCashAmt').textContent = `Cash: ৳${totCash.toLocaleString()}`;
+  document.getElementById('kpiDueAmt').textContent = `৳${(totSale - totCash).toLocaleString()}`;
+  document.getElementById('kpiMaxAge').textContent = `Max Due Age: ${maxAge}d`;
+  document.getElementById('pendingBadge').textContent = pending.length;
+
+  const allCompanySold = entries.filter(e => e.status === 'Approved').reduce((s, e) => s + e.qty, 0);
+  if (currentUser === 'MAMUN' || currentUser === 'CHANDAN') {
+    document.getElementById('kpiIncLabel').textContent = `${currentUser} Incentive (৳0.30/Pc)`;
+    document.getElementById('kpiIncAmt').textContent = `৳${(allCompanySold * 0.30).toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+    document.getElementById('kpiIncSub').textContent = `Company Sold: ${allCompanySold} Pcs`;
+  } else if (currentUser === 'ADMIN') {
+    document.getElementById('kpiIncLabel').textContent = `Total SR Incentive (৳2/Pc)`;
+    document.getElementById('kpiIncAmt').textContent = `৳${(allCompanySold * 2).toLocaleString()}`;
+    document.getElementById('kpiIncSub').textContent = `Mamun & Chandan: ৳${(allCompanySold * 0.30).toFixed(2)} each`;
+  } else {
+    document.getElementById('kpiIncLabel').textContent = `My Incentive (৳2.00/Pc)`;
+    document.getElementById('kpiIncAmt').textContent = `৳${(totSold * 2).toLocaleString()}`;
+    document.getElementById('kpiIncSub').textContent = `Approved Sold: ${totSold} Pcs`;
+  }
+}
+
+function renderRecentEntries() {
+  document.getElementById('recentEntryBody').innerHTML = getScopedEntries().slice(0, 20).map(e => `
+    <tr class="border-b hover:bg-slate-50">
+      <td class="p-2">${e.date}</td><td class="p-2 font-bold text-blue-800">${e.invoiceNo}</td><td class="p-2 font-bold">${e.dsr}</td><td class="p-2">${e.retailerName}</td>
+      <td class="p-2 text-right font-bold">${e.qty}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700 font-bold">৳${e.cashPaid.toLocaleString()}</td>
+      <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : (e.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')}">${e.status}</span></td>
+      <td class="p-2 text-center"><button onclick="showMemo('${e.id}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">Memo</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="9" class="p-4 text-center text-slate-400">কোনো এন্ট্রি পাওয়া যায়নি</td></tr>';
+}
+
+function renderApprovals() {
+  const admin = isAdminUser();
+  const u = getUserObj();
+  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
+  document.getElementById('cashHandoverGrid').innerHTML = srs.map(sr => {
+    const collected = entries.filter(e => e.dsr === sr && e.status === 'Approved').reduce((s, e) => s + e.cashPaid, 0);
+    const handed = Number(cashHandovers[sr] || 0);
+    const inHand = collected - handed;
+    return `
+      <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-1">
+        <div class="flex justify-between items-center"><span class="font-extrabold text-sm text-[#1F3A4D]">${sr}</span><span class="text-[11px] font-bold text-rose-600">হাতে জমা: ৳${inHand.toLocaleString()}</span></div>
+        <div class="text-xs text-slate-600">মোট আদায়: ৳${collected.toLocaleString()} • অফিসে জমা: ৳${handed.toLocaleString()}</div>
+        ${admin && inHand > 0 ? `<button onclick="receiveSrCash('${sr}', ${inHand})" class="mt-1 w-full bg-emerald-700 text-white text-xs font-bold py-1.5 rounded-lg">💵 Receive Cash</button>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('pendingTableBody').innerHTML = getScopedEntries().filter(e => e.status === 'Pending').map(e => `
+    <tr class="border-b">
+      <td class="p-2">${e.date}</td><td class="p-2 font-bold">${e.invoiceNo}</td><td class="p-2 font-bold">${e.dsr}</td><td class="p-2">${e.retailerName}</td>
+      <td class="p-2 text-right font-bold">${e.qty}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700 font-bold">৳${e.cashPaid.toLocaleString()}</td><td class="p-2">${e.enteredBy}</td>
+      <td class="p-2 text-center space-x-1">${admin ? `<button onclick="decideEntry('${e.id}', 'Approved')" class="bg-emerald-600 text-white px-2 py-1 rounded font-bold">✓ Approve</button><button onclick="decideEntry('${e.id}', 'Rejected')" class="bg-rose-600 text-white px-2 py-1 rounded font-bold">✕</button>` : '⏳ Waiting'}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="9" class="p-4 text-center text-slate-400">কোনো Pending এন্ট্রি নেই</td></tr>';
+}
+
+function receiveSrCash(sr, amt) {
+  const val = prompt(`${sr}-এর কাছ থেকে অফিসে কত টাকা ক্যাশ বুঝে পেলেন?`, amt);
+  if (!val || isNaN(val)) return;
+  cashHandovers[sr] = (Number(cashHandovers[sr]) || 0) + Number(val);
+  localStorage.setItem('md_handovers', JSON.stringify(cashHandovers));
+  renderApprovals();
+}
+
+function decideEntry(id, status) {
+  const idx = entries.findIndex(e => e.id === id);
+  if (idx === -1) return;
+  entries[idx].status = status; entries[idx].approvedBy = currentUser;
+  localStorage.setItem('md_cache_entries', JSON.stringify(entries));
+  cfPost('/api/entry/status', { entryId: id, status, adminId: currentUser });
+  refreshAllUI();
+}
+
+function renderLedger() {
+  const admin = isAdminUser();
+  const q = (document.getElementById('ledgerSearch').value || '').toLowerCase();
+  const onlyDue = document.getElementById('chkOnlyDue').checked;
+  const zeroSale = document.getElementById('chkZeroSale').checked;
+
+  const rows = getScopedRetailers().map(r => getRetailerStats(r.lookupKey)).filter(x => {
+    if (onlyDue && x.due <= 0) return false;
+    if (zeroSale && x.soldQty > 0) return false;
+    if (q && !x.lookupKey.toLowerCase().includes(q) && !x.market.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById('ledgerTableBody').innerHTML = rows.map(x => `
+    <tr class="border-b hover:bg-slate-50">
+      <td class="p-2 font-bold">${x.dsr}</td>
+      <td class="p-2 font-bold">${x.name} ${x.photoUrl ? '🖼️' : ''}</td>
+      <td class="p-2 text-slate-600">${x.market} • ${x.bkash}</td>
+      <td class="p-2 text-right font-bold text-[#1F3A4D]">${x.target}</td>
+      <td class="p-2 text-right font-bold ${x.soldQty === 0 ? 'text-amber-600' : 'text-emerald-700'}">${x.soldQty}</td>
+      <td class="p-2 text-right font-extrabold ${x.due > 0 ? 'text-rose-600' : 'text-slate-500'}">৳${x.due.toLocaleString()}</td>
+      <td class="p-2 text-center">${x.due > 0 ? `${x.dueAge} দিন` : '-'}</td>
+      <td class="p-2 text-center space-x-1 whitespace-nowrap">
+        <button onclick="quickCollectDue('${x.lookupKey}', ${x.due})" class="bg-amber-500 text-[#1F3A4D] px-2 py-0.5 rounded font-bold">+ Entry</button>
+        <button onclick="sendRetailerWA('${x.lookupKey}')" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">WA</button>
+        ${admin ? `<button onclick="openRetailerModal('${x.lookupKey}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function sendRetailerWA(lookupKey) {
+  const st = getRetailerStats(lookupKey);
+  const msg = `*মোহাম্মাদীয়া ডিজিটাল — বকেয়া ও অফার রিমাইন্ডার*\nদোকান: ${st.name} (${st.market})\nSR: ${st.dsr}\nমোট লিফটিং: ${st.soldQty} Pcs\nমোট বিল: ৳${st.saleAmt.toLocaleString()}\nমোট জমা: ৳${st.cashPaid.toLocaleString()}\n*বর্তমান বকেয়া: ৳${st.due.toLocaleString()}*`;
+  const cleanPhone = (st.bkash || '').replace(/\D/g, '');
+  const waNum = cleanPhone.startsWith('01') ? '88' + cleanPhone : cleanPhone;
+  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function openRetailerModal(lookupKey) {
+  if (!isAdminUser()) return;
+  const prev = document.getElementById('retPhotoPreview');
+  if (lookupKey) {
+    const r = retailers.find(x => x.lookupKey === lookupKey);
+    if (!r) return;
+    document.getElementById('retailerModalTitle').textContent = 'রিটেইলার, টার্গেট ও ছবি এডিট করুন';
+    document.getElementById('retRowIndex').value = r.rowIndex || '';
+    document.getElementById('retSl').value = r.sl || '';
+    document.getElementById('retDsr').value = r.dsr;
+    document.getElementById('retCode').value = r.id || '';
+    document.getElementById('retName').value = r.name;
+    document.getElementById('retMarket').value = r.market;
+    document.getElementById('retTarget').value = r.target;
+    document.getElementById('retOwner').value = r.owner || '';
+    document.getElementById('retBkash').value = r.bkash || '';
+    document.getElementById('retPhotoUrl').value = r.photoUrl || '';
+    if (r.photoUrl) { prev.src = r.photoUrl; prev.classList.remove('hidden'); } else prev.classList.add('hidden');
+  } else {
+    document.getElementById('retailerModalTitle').textContent = 'নতুন রিটেইলার যুক্ত করুন';
+    document.getElementById('retRowIndex').value = ''; document.getElementById('retSl').value = '';
+    document.getElementById('retDsr').value = 'MILON'; document.getElementById('retCode').value = '';
+    document.getElementById('retName').value = ''; document.getElementById('retMarket').value = '';
+    document.getElementById('retTarget').value = 25; document.getElementById('retOwner').value = '';
+    document.getElementById('retBkash').value = ''; document.getElementById('retPhotoUrl').value = '';
+    prev.classList.add('hidden');
+  }
+  document.getElementById('retailerModal').classList.remove('hidden');
+}
+
+function closeRetailerModal() { document.getElementById('retailerModal').classList.add('hidden'); }
+
+function handleSaveRetailer(ev) {
+  ev.preventDefault();
+  if (!isAdminUser()) return;
+  const item = {
+    rowIndex: document.getElementById('retRowIndex').value ? Number(document.getElementById('retRowIndex').value) : null,
+    sl: document.getElementById('retSl').value ? Number(document.getElementById('retSl').value) : null,
+    dsr: document.getElementById('retDsr').value, id: document.getElementById('retCode').value.trim(),
+    name: document.getElementById('retName').value.trim(), market: document.getElementById('retMarket').value.trim(),
+    target: Number(document.getElementById('retTarget').value) || 0, owner: document.getElementById('retOwner').value.trim(),
+    bkash: document.getElementById('retBkash').value.trim(), photoUrl: document.getElementById('retPhotoUrl').value.trim()
+  };
+  item.lookupKey = `${item.name} [${item.dsr} - ${item.id || 'NO-ID'}]`;
+  setSyncStatus('Saving Retailer...', 'bg-amber-500');
+  cfPost('/api/retailer/upsert', { item, actor: currentUser }).then(() => {
+    const idx = retailers.findIndex(x => x.lookupKey === item.lookupKey || (x.rowIndex === item.rowIndex && item.rowIndex));
+    if (idx >= 0) retailers[idx] = { ...retailers[idx], ...item };
+    else retailers.push({ ...item, sl: retailers.length + 1, rowIndex: 5 + retailers.length });
+    localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
+    setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+    closeRetailerModal();
+    refreshAllUI();
+  });
+}
+
+function quickCollectDue(lookupKey, dueAmt) {
+  switchTab('entry');
+  document.getElementById('inpRetailer').value = lookupKey;
+  onSelectRetailer();
+  if (dueAmt > 0) { setEntryMode('due'); document.getElementById('inpCashPaid').value = dueAmt; updateLiveCalc(); }
+}
+
+function getRecipientPaid(name) { return payouts.filter(p => p.recipient === name).reduce((s, p) => s + (Number(p.amount) || 0), 0); }
+
+function renderIncentives() {
+  const admin = isAdminUser();
+  const u = getUserObj();
+  const allCompanySold = entries.filter(e => e.status === 'Approved').reduce((s, e) => s + e.qty, 0);
+
+  if (admin) {
+    const admins = currentUser === 'MAMUN' ? ['MAMUN'] : (currentUser === 'CHANDAN' ? ['CHANDAN'] : ['MAMUN', 'CHANDAN']);
+    document.getElementById('managerIncentiveCards').innerHTML = admins.map(name => {
+      const earned = allCompanySold * 0.30;
+      const paid = getRecipientPaid(name);
+      const payable = Math.max(earned - paid, 0);
+      return `
+        <div class="border border-amber-300 bg-amber-50/70 rounded-xl p-4 flex justify-between items-center">
+          <div>
+            <div class="text-xs font-bold text-amber-900">👑 ${name} (৳0.30/Pc)</div>
+            <div class="text-lg font-extrabold text-[#1F3A4D]">Earned: ৳${earned.toFixed(2)}</div>
+            <div class="text-xs text-slate-700">Paid: ৳${paid.toFixed(2)} • Payable: ৳${payable.toFixed(2)}</div>
+          </div>
+          <button onclick="recordPayout('${name}', ${payable.toFixed(2)})" class="bg-[#1F3A4D] text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Pay</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
+  document.getElementById('incentiveLedgerBody').innerHTML = srs.map(sr => {
+    const sold = entries.filter(e => e.dsr === sr && e.status === 'Approved').reduce((s, e) => s + e.qty, 0);
+    const earned = sold * 2;
+    const paid = getRecipientPaid(sr);
+    const payable = Math.max(earned - paid, 0);
+    return `
+      <tr class="border-b">
+        <td class="p-2 font-extrabold text-[#1F3A4D]">${sr}</td>
+        <td class="p-2 text-right font-bold">${sold.toLocaleString()} Pcs</td>
+        <td class="p-2 text-right font-bold text-blue-800">৳${earned.toLocaleString()}</td>
+        <td class="p-2 text-right text-emerald-700 font-bold">৳${paid.toLocaleString()}</td>
+        <td class="p-2 text-right font-extrabold text-rose-600">৳${payable.toLocaleString()}</td>
+        <td class="p-2 text-center">${admin ? `<button onclick="recordPayout('${sr}', ${payable})" class="bg-[#1F3A4D] text-white px-2 py-0.5 rounded font-bold">+ Pay</button>` : '-'}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const scopedPayouts = admin ? payouts : payouts.filter(p => p.recipient === u.dsr);
+  document.getElementById('payoutHistoryBody').innerHTML = scopedPayouts.slice().reverse().map(p => `
+    <tr class="border-b">
+      <td class="p-2">${p.date}</td><td class="p-2 font-bold">${p.recipient}</td>
+      <td class="p-2 text-right font-bold text-emerald-700">৳${Number(p.amount).toLocaleString()}</td>
+      <td class="p-2">${p.paidBy}</td><td class="p-2">${p.note || '-'}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">কোনো পেমেন্ট রেকর্ড নেই</td></tr>';
+}
+
+function recordPayout(recipient, suggestedAmt) {
+  if (!isAdminUser()) return;
+  const val = prompt(`${recipient}-কে কত টাকা ইনসেনটিভ পেমেন্ট দিচ্ছেন?`, suggestedAmt);
+  if (!val || isNaN(val) || Number(val) <= 0) return;
+  const note = prompt('নোট:', 'Incentive Payment') || '';
+  const item = { id: 'PAY-' + Date.now(), date: new Date().toISOString().slice(0, 10), recipient, amount: Number(val), paidBy: currentUser, note };
+  payouts.push(item);
+  localStorage.setItem('md_cache_payouts', JSON.stringify(payouts));
+  cfPost('/api/payout/save', { payout: item });
+  renderIncentives();
+}
+
+function handleMonthArchive() {
+  if (!isAdminUser()) return;
+  const label = prompt('কোন মাসের আর্কাইভ হিসেবে সেভ করবেন?', new Date().toISOString().slice(0, 7).replace('-', '_'));
+  if (!label || !confirm(`'${label}' আর্কাইভে পুরানো এন্ট্রি নিয়ে রিসেট করবেন?`)) return;
+  entries = []; localStorage.setItem('md_cache_entries', '[]');
+  if (typeof google !== 'undefined' && google.script && google.script.run) google.script.run.withSuccessHandler(() => loadFromGoogleSheet()).archiveAndResetMonth(label, currentUser);
+  else refreshAllUI();
+}
+
+function exportCSVReport() {
+  const rows = getScopedRetailers().map(r => getRetailerStats(r.lookupKey));
+  const csvLines = [['SR', 'Retailer ID', 'Retailer Name', 'Market', 'Target', 'Sold', 'Sale', 'Paid', 'Due'].join(',')];
+  rows.forEach(x => csvLines.push([x.dsr, x.id, `"${x.name}"`, `"${x.market}"`, x.target, x.soldQty, x.saleAmt, x.cashPaid, x.due].join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `Mohammadia_Digital_${currentUser}.csv`;
+  a.click();
+}
+
+function renderSRLeaderboardAndRecovery() {
+  const admin = isAdminUser();
+  const u = getUserObj();
+  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
+
+  const ranked = srs.map(sr => {
+    const tgt = retailers.filter(r => r.dsr === sr).reduce((s, r) => s + r.target, 0);
+    const app = entries.filter(e => e.dsr === sr && e.status === 'Approved');
+    const sold = app.reduce((s, e) => s + e.qty, 0);
+    const bill = app.reduce((s, e) => s + e.saleAmount, 0);
+    const cash = app.reduce((s, e) => s + e.cashPaid, 0);
+    const lotWins = lotteryWinners.filter(w => w.dsr === sr).length;
+    const achPct = tgt ? (sold / tgt) * 100 : 0;
+    const colPct = bill > 0 ? Math.min((cash / bill) * 100, 100) : 100;
+    return { sr, tgt, sold, bill, cash, due: bill - cash, lotWins, achPct, colPct };
+  }).sort((a, b) => b.achPct - a.achPct);
+
+  const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+  document.getElementById('srLeaderboardBox').innerHTML = ranked.map((item, idx) => `
+    <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+      <div>
+        <div class="font-extrabold text-[#1F3A4D]">${medals[idx] || '•'} ${item.sr} — <span class="text-emerald-700">${item.achPct.toFixed(1)}% Target</span></div>
+        <div class="text-[11px] text-slate-600">Sold: <strong>${item.sold}</strong>/${item.tgt} • Collection: <strong>${item.colPct.toFixed(0)}%</strong> • Lottery Wins: <strong>${item.lotWins}</strong></div>
+      </div>
+      <div class="text-right text-[11px] font-bold text-rose-600">Due: ৳${item.due.toLocaleString()}</div>
+    </div>
+  `).join('');
+
+  const dueHolders = getScopedRetailers()
+    .map(r => getRetailerStats(r.lookupKey))
+    .filter(st => st.oil > 0 && st.due > 0)
+    .sort((a, b) => b.due - a.due);
+
+  document.getElementById('dueRecoveryListBox').innerHTML = dueHolders.length
+    ? dueHolders.map(st => `
+        <div class="bg-white border border-rose-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-[#1F3A4D] truncate">${st.name} <span class="text-slate-500">(${st.dsr})</span></div>
+            <div class="text-[11px] text-blue-800 font-semibold">${st.slab} (${st.oil}L তেল) • বকেয়া: <span class="text-rose-600 font-extrabold">৳${st.due.toLocaleString()}</span></div>
+          </div>
+          <button onclick="sendRetailerWA('${st.lookupKey}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold shrink-0">📲 Remind</button>
+        </div>
+      `).join('')
+    : '<div class="text-slate-500 text-center py-4">স্ল্যাব পূর্ণ হয়ে বকেয়া বাকি আছে এমন কোনো দোকান নেই।</div>';
+}
+
+function renderSRSummary() {
+  const admin = isAdminUser();
+  const u = getUserObj();
+  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
+  document.getElementById('srSummaryCards').innerHTML = srs.map(sr => {
+    const tgt = retailers.filter(r => r.dsr === sr).reduce((s, r) => s + r.target, 0);
+    const app = entries.filter(e => e.dsr === sr && e.status === 'Approved');
+    const sold = app.reduce((s, e) => s + e.qty, 0);
+    const bill = app.reduce((s, e) => s + e.saleAmount, 0);
+    const cash = app.reduce((s, e) => s + e.cashPaid, 0);
+    const pct = tgt ? Math.min((sold / tgt) * 100, 100) : 0;
+    return `
+      <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+        <div class="flex justify-between items-center"><span class="font-extrabold text-base text-[#1F3A4D]">${sr}</span><span class="text-xs font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded">${pct.toFixed(1)}% Done</span></div>
+        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div>
+        <div class="grid grid-cols-3 gap-2 text-xs pt-1">
+          <div>Target: <strong>${tgt}</strong></div><div>Sold: <strong class="text-emerald-700">${sold}</strong></div><div>Rem: <strong>${Math.max(tgt - sold, 0)}</strong></div>
+          <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong></div><div>Due: <strong class="text-rose-600">৳${(bill - cash).toLocaleString()}</strong></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  renderSRLeaderboardAndRecovery();
+
+  if (admin) {
+    document.getElementById('auditTableBody').innerHTML = audits.map(a => `
+      <tr class="border-b"><td class="p-2">${a.time}</td><td class="p-2 font-bold">${a.actor}</td><td class="p-2 font-bold text-blue-800">${a.action}</td><td class="p-2">${a.target}</td><td class="p-2">${a.details}</td></tr>
+    `).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">কোনো Audit লগ নেই</td></tr>';
+  }
+}
+
+function openClosingModal() {
+  const dtInput = document.getElementById('closingDate');
+  if (!dtInput.value) dtInput.value = document.getElementById('inpDate').value || new Date().toISOString().slice(0, 10);
+  renderClosingText();
+  document.getElementById('closingModal').classList.remove('hidden');
+}
+
+function renderClosingText() {
+  const admin = isAdminUser();
+  const u = getUserObj();
+  const selDate = document.getElementById('closingDate').value || new Date().toISOString().slice(0, 10);
+  const isCum = document.getElementById('closingCumulative').checked;
+  const srs = admin ? ['MILON', 'HABIB', 'RANA', 'RUHUL'] : [u.dsr];
+  let lines = [`*মোহাম্মাদীয়া ডিজিটাল — Daily Closing Summary*`, `তারিখ: ${selDate} (${isCum ? 'Cumulative Approved' : 'Selected Date'})`, `----------------------------------`];
+  let gQty = 0, gBill = 0, gCash = 0, gDue = 0;
+  srs.forEach(sr => {
+    const list = entries.filter(e => e.dsr === sr && e.status === 'Approved' && (isCum || e.date === selDate));
+    const qty = list.reduce((s, e) => s + e.qty, 0);
+    const bill = list.reduce((s, e) => s + e.saleAmount, 0);
+    const cash = list.reduce((s, e) => s + e.cashPaid, 0);
+    gQty += qty; gBill += bill; gCash += cash; gDue += (bill - cash);
+    lines.push(`*SR: ${sr}* | সেল: ${qty} Pcs (৳${bill.toLocaleString()}) | জমা: ৳${cash.toLocaleString()} | বাকি: ৳${(bill - cash).toLocaleString()} | ইনসেনটিভ: ৳${(qty * 2).toLocaleString()}`);
+  });
+  if (admin) {
+    lines.push(`----------------------------------`, `*মোট সেল:* ${gQty} Pcs (৳${gBill.toLocaleString()}) | *মোট জমা:* ৳${gCash.toLocaleString()} | *বাকি:* ৳${gDue.toLocaleString()}`, `Mamun (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)} | Chandan (৳0.30/Pc): ৳${(gQty * 0.30).toFixed(2)}`);
+  }
+  document.getElementById('closingTextArea').value = lines.join('\n');
+}
+
+function copyClosingText() {
+  const txt = document.getElementById('closingTextArea').value;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert('কপি হয়েছে!'));
+}
+function shareClosingWhatsApp() { window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById('closingTextArea').value)}`, '_blank'); }
+
+function showMemo(entryId) {
+  const e = entries.find(x => x.id === entryId);
+  if (!e) return;
+  activeMemoEntry = e;
+  const st = getRetailerStats(e.lookupKey);
+  document.getElementById('memoContent').innerHTML = `
+    <div class="flex justify-between"><span>Memo No:</span><strong>${e.invoiceNo}</strong></div>
+    <div class="flex justify-between"><span>Date:</span><strong>${e.date}</strong></div>
+    <div class="flex justify-between"><span>Retailer:</span><strong>${e.retailerName} (${e.market})</strong></div>
+    <div class="flex justify-between"><span>SR:</span><strong>${e.dsr}</strong></div>
+    <hr class="my-1"/>
+    <div class="flex justify-between"><span>Sale Qty:</span><strong>${e.qty} Pcs</strong></div>
+    <div class="flex justify-between"><span>Bill Amount:</span><strong>৳${e.saleAmount.toLocaleString()}</strong></div>
+    <div class="flex justify-between"><span>Cash Paid:</span><strong class="text-emerald-700">৳${e.cashPaid.toLocaleString()}</strong></div>
+    <div class="flex justify-between"><span>Total Due:</span><strong class="text-rose-600">৳${st.due.toLocaleString()}</strong></div>
+  `;
+  document.getElementById('memoModal').classList.remove('hidden');
+}
+
+function shareMemoWhatsApp() {
+  if (!activeMemoEntry) return;
+  const e = activeMemoEntry;
+  const st = getRetailerStats(e.lookupKey);
+  const msg = `*মোহাম্মাদীয়া ডিজিটাল — মেমো*\nMemo: ${e.invoiceNo}\nদোকান: ${e.retailerName}\nপরিমাণ: ${e.qty} Pcs | বিল: ৳${e.saleAmount} | জমা: ৳${e.cashPaid} | বাকি: ৳${st.due}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function openPinModal() {
+  if (!isAdminUser()) return;
+  document.getElementById('pinListContainer').innerHTML = Object.keys(users).map(uid => `
+    <div class="flex items-center justify-between border p-2 rounded-lg">
+      <div><strong>${uid}</strong> (${users[uid].label})</div>
+      <div class="flex items-center gap-1.5">
+        <input type="text" value="${users[uid].pin}" id="pinInput-${uid}" class="w-20 border rounded px-2 py-1 font-bold text-center" />
+        <button onclick="saveUserPin('${uid}')" class="bg-[#1F3A4D] text-white px-2.5 py-1 rounded font-bold">Save</button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('pinModal').classList.remove('hidden');
+}
+
+function saveUserPin(uid) {
+  const newPin = document.getElementById(`pinInput-${uid}`).value.trim();
+  if (!newPin) return;
+  users[uid].pin = newPin;
+  localStorage.setItem('md_users', JSON.stringify(users));
+  alert(`${uid}-এর নতুন PIN সেভ হয়েছে!`);
+}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.addListener('backButton', function() {
+      if (typeof closeAnyOpenModal === 'function' && closeAnyOpenModal()) return;
+      if (Array.isArray(tabHistory) && tabHistory.length > 1) {
+        tabHistory.pop();
+        const prevTab = tabHistory[tabHistory.length - 1] || 'entry';
+        if (typeof renderTabOnly === 'function') renderTabOnly(prevTab);
+        return;
+      }
+      if (confirm('আপনি কি মোহাম্মাদীয়া ডিজিটাল অ্যাপ থেকে বের হতে চান?')) {
+        window.Capacitor.Plugins.App.exitApp();
+      }
+    });
+  }
+});
+</script>
+</body>
+
+</html>

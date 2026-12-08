@@ -1,0 +1,12 @@
+{
+  "appId": "com.mohammadiadigital.portal2026",
+  "appName": "Mohammadia Digital",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

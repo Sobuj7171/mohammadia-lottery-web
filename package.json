@@ -1,0 +1,15 @@
+{
+  "name": "mohammadia-digital-portal",
+  "version": "2.0.0",
+  "description": "Mohammadia Digital SR Target, Sales, Due, Payroll & Bijoy Dhamaka 2026 Android App",
+  "scripts": {
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open:android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
