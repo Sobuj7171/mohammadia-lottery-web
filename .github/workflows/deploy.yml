@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare Pages deploy
+        run: mv wrangler.toml wrangler.toml.bak
       - name: Deploy Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
