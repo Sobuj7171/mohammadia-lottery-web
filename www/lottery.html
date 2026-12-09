@@ -70,9 +70,8 @@
 </main>
 
 <script>
-let retailers = [];
-let entries = [];
 let winners = [];
+let eligibleCount = 0;
 let dec31Gifts = {};
 
 window.onload = function() {
@@ -85,12 +84,13 @@ window.onload = function() {
 
   (async () => {
     try {
-      const r = await fetch('https://mohammadia-lottery-api.nuruzzaman7171.workers.dev/api/portal/state', { cache: 'no-store' });
+      // Public feed: only winners and gift names (no phone numbers or sales data)
+      const api = location.hostname.endsWith('.workers.dev') || location.port === '8787' ? location.origin : 'https://mohammadia-lottery-api.sksobuj7171.workers.dev';
+      const r = await fetch(api + '/api/public/lottery', { cache: 'no-store' });
       if (r.ok) {
         const res = await r.json();
-        retailers = res.retailers || [];
-        entries = res.entries || [];
         winners = res.winners || [];
+        eligibleCount = Number(res.eligibleCount) || 0;
         dec31Gifts = res.dec31Gifts || {};
         renderDec31Showcase(dec31Gifts);
         renderStats();
@@ -134,14 +134,9 @@ function renderDec31Showcase(dataObj) {
   }).join('');
 }
 
-function getMonthApprovedQty(lookupKey, monthStr) {
-  return entries.filter(e => e.lookupKey === lookupKey && e.status === 'Approved' && (!monthStr || e.date.startsWith(monthStr))).reduce((s, e) => s + (Number(e.qty) || 0), 0);
-}
-
 function renderStats() {
   document.getElementById('totalWinnersCount').textContent = `${winners.length} জন`;
-  const eligible = retailers.filter(r => getMonthApprovedQty(r.lookupKey, '2026-12') >= 5);
-  document.getElementById('eligibleCountText').textContent = `${eligible.length} দোকান`;
+  document.getElementById('eligibleCountText').textContent = `${eligibleCount} দোকান`;
 }
 
 function renderWinners() {

@@ -1,0 +1,16 @@
+﻿{
+  "name": "mohammadia-lottery-api",
+  "account_id": "20ed53042897b40fb3c82b2e75a85183",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-08",
+  // Serve only the web pages, not the whole project folder
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "mohammadia_lottery_db_2026",
+      "database_name": "mohammadia-lottery-db-2026",
+      "database_id": "489a1c59-b157-4183-83db-19413ebc19c2"
+    }
+  ],
+  "triggers": { "crons": ["31,46 17 * * *"] }
+}

@@ -105,11 +105,6 @@
         <div id="kpiDueAmt" class="text-xl font-extrabold text-rose-600 mt-1">৳0</div>
         <div id="kpiMaxAge" class="text-[11px] text-rose-500 font-semibold mt-0.5">Max Age: 0d</div>
       </div>
-      <div class="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-sm">
-        <div class="text-xs text-slate-500 font-semibold">Total Cash Collection (৳)</div>
-        <div id="kpiCashCollection" class="text-xl font-extrabold text-emerald-700 mt-1">৳0</div>
-        <div id="kpiCashPct" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Sale - Due (0.0%)</div>
-      </div>
       <div class="bg-gradient-to-br from-[#1F3A4D] to-[#2C526B] text-white p-3.5 rounded-xl shadow-sm">
         <div id="kpiIncLabel" class="text-xs text-amber-300 font-semibold">Incentive</div>
         <div id="kpiIncAmt" class="text-xl font-extrabold mt-1">৳0</div>
@@ -139,6 +134,8 @@
           <button type="button" onclick="setEntryMode('due')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">+ Due Collection Only</button>
         </div>
       </div>
+
+      <div id="srMyTargetBox" class="hidden border-2 border-emerald-300 bg-emerald-50/50 rounded-xl p-4 space-y-2"></div>
 
       <div id="entryAlertBox" class="hidden rounded-xl border border-rose-300 bg-rose-50 text-rose-900 px-3.5 py-2.5 text-xs font-bold space-y-1"></div>
 
@@ -233,7 +230,7 @@
                 <th class="p-2 text-right">Sale (৳)</th>
                 <th class="p-2 text-right">Paid (৳)</th>
                 <th class="p-2 text-center">Status</th>
-                <th class="p-2 text-center">Memo</th>
+                <th class="p-2 text-center">Action</th>
               </tr>
             </thead>
             <tbody id="recentEntryBody"></tbody>
@@ -825,6 +822,34 @@
 </div>
 
 <!-- MEMO PRINT / WHATSAPP MODAL -->
+<div id="entryEditModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <form onsubmit="handleSaveEntryEdit(event)" class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 space-y-3">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 class="text-base font-bold text-[#1F3A4D]">✏️ এন্ট্রি এডিট করুন</h3>
+      <button type="button" onclick="closeEntryEditModal()" class="text-slate-500 text-xl font-bold">&times;</button>
+    </div>
+    <input type="hidden" id="editEntryId" />
+    <div class="text-xs text-slate-600">দোকান: <strong id="editEntryShop" class="text-[#1F3A4D]">-</strong></div>
+    <div class="grid grid-cols-2 gap-3 text-xs">
+      <label class="block font-bold text-slate-700">Date<input type="date" id="editEntryDate" required class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
+      <label class="block font-bold text-slate-700">Memo No<input type="text" id="editEntryInvoice" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
+      <label class="block font-bold text-slate-700">Qty (Pcs)<input type="number" id="editEntryQty" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
+      <label class="block font-bold text-slate-700">Sale (৳)<input type="number" id="editEntrySale" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
+      <label class="block font-bold text-slate-700">Paid (৳)<input type="number" id="editEntryCash" min="0" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-right" /></label>
+      <label class="block font-bold text-slate-700">Status
+        <select id="editEntryStatus" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm">
+          <option value="Approved">Approved</option><option value="Pending">Pending</option><option value="Rejected">Rejected</option>
+        </select>
+      </label>
+      <label class="block font-bold text-slate-700 col-span-2">Note<input type="text" id="editEntryNote" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm" /></label>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="closeEntryEditModal()" class="px-4 py-2 rounded-lg text-sm font-bold border border-slate-300">Cancel</button>
+      <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-[#1F3A4D] text-white">✅ Save</button>
+    </div>
+  </form>
+</div>
+
 <div id="memoModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
     <div id="printArea" class="border border-slate-300 rounded-xl p-4 space-y-2 text-xs">
@@ -843,37 +868,37 @@
 </div>
 
 <script>
-const DEFAULT_USERS = {
-  'ADMIN':    { role: 'ADMIN', dsr: 'ALL',   pin: '1234', label: 'Main Admin' },
-  'MAMUN':    { role: 'ADMIN', dsr: 'ALL',   pin: '5555', label: 'Mamun (Admin)' },
-  'CHANDAN':  { role: 'ADMIN', dsr: 'ALL',   pin: '6666', label: 'Chandan (Admin)' },
-  'SR-MILON': { role: 'SR',    dsr: 'MILON', pin: '1111', label: 'MILON (SR)' },
-  'SR-HABIB': { role: 'SR',    dsr: 'HABIB', pin: '2222', label: 'HABIB (SR)' },
-  'SR-RANA':  { role: 'SR',    dsr: 'RANA',  pin: '3333', label: 'RANA (SR)' },
-  'SR-RUHUL': { role: 'SR',    dsr: 'RUHUL', pin: '4444', label: 'RUHUL (SR)' }
-};
+// PINs are checked on the server. The page only keeps a login token and the logged-in user's role.
+const CF_API = (location.hostname.endsWith('.workers.dev') || location.port === '8787') ? location.origin : 'https://mohammadia-lottery-api.sksobuj7171.workers.dev';
+const LOTTERY_EXEC_BASE_URL = CF_API;
 
+function getAuthToken() { return localStorage.getItem('md_session_token') || ''; }
 
-const CF_API = 'https://mohammadia-lottery-api.nuruzzaman7171.workers.dev';
-const LOTTERY_EXEC_BASE_URL = 'https://mohammadia-lottery-api.nuruzzaman7171.workers.dev';
-const SEED_RETAILERS = [
-  {id:"RET-45982",dsr:"MILON",name:"City Watch (Satkhira)",market:"Satkhira Sadar",owner:"Mr. Tanvir (Baba)",bkash:"01316336092",target:95,photoUrl:"",lookupKey:"City Watch (Satkhira) [MILON - RET-45982]"},{id:"RET-47984",dsr:"MILON",name:"MT Telecom",market:"Satkhira Sadar",owner:"Md Masum Hasan",bkash:"01646584280",target:45,photoUrl:"",lookupKey:"MT Telecom [MILON - RET-47984]"},{id:"RET-39228",dsr:"MILON",name:"Shipon Telecom",market:"Tufan company more",owner:"Md. Zubair",bkash:"01704759858",target:45,photoUrl:"",lookupKey:"Shipon Telecom [MILON - RET-39228]"},{id:"RET-32649",dsr:"MILON",name:"Kothia Telecom",market:"Khulna Road Mor",owner:"Mr. Seraj",bkash:"01711267788",target:45,photoUrl:"",lookupKey:"Kothia Telecom [MILON - RET-32649]"},{id:"RET-42521",dsr:"MILON",name:"GPCF Satkhira",market:"Abulkashem Road",owner:"Nasima khatun",bkash:"01711299744",target:45,photoUrl:"",lookupKey:"GPCF Satkhira [MILON - RET-42521]"},{id:"RET-39759",dsr:"MILON",name:"Mim Telecom",market:"New Market Satkhira Sadar",owner:"Mr. Mohim",bkash:"01712979905",target:25,photoUrl:"",lookupKey:"Mim Telecom [MILON - RET-39759]"},{id:"RET-07201",dsr:"MILON",name:"Alamain Mobile Center",market:"Khulna Road More",owner:"Mr.Mazbah",bkash:"01716463899",target:25,photoUrl:"",lookupKey:"Alamain Mobile Center [MILON - RET-07201]"},{id:"RET-46274",dsr:"MILON",name:"Alif Telecom (Satkhira Sadar)",market:"Satkhira Sadar",owner:"Md. Faruk Hossain",bkash:"01717417011",target:45,photoUrl:"",lookupKey:"Alif Telecom (Satkhira Sadar) [MILON - RET-46274]"},{id:"RET-07200",dsr:"MILON",name:"Mobile Link",market:"Khulna Road More",owner:"Mr.Mithu",bkash:"01780732673",target:45,photoUrl:"",lookupKey:"Mobile Link [MILON - RET-07200]"},{id:"RET-45980",dsr:"MILON",name:"Mohammadia Telecom (Sat.Sadar)",market:"Satkhira Sadar",owner:"Md. Ashik",bkash:"01303244903",target:25,photoUrl:"",lookupKey:"Mohammadia Telecom (Sat.Sadar) [MILON - RET-45980]"},{id:"RET-07190",dsr:"MILON",name:"Mobile Bazar",market:"Tufan More",owner:"Mr.Asraful haque",bkash:"01310292931",target:200,photoUrl:"",lookupKey:"Mobile Bazar [MILON - RET-07190]"},{id:"RET-07214",dsr:"MILON",name:"Bulbul Telecom",market:"New Market More",owner:"Mr.Bulbul",bkash:"01719200244",target:25,photoUrl:"",lookupKey:"Bulbul Telecom [MILON - RET-07214]"},{id:"RET-48599",dsr:"MILON",name:"Mobile Hospital (Sat:Sadar)",market:"Satkhira",owner:"Abuzar Islam",bkash:"01719723774",target:45,photoUrl:"",lookupKey:"Mobile Hospital (Sat:Sadar) [MILON - RET-48599]"},{id:"RET-49052",dsr:"MILON",name:"AT Mobile Store (Satkhira)",market:"Satkhira",owner:"Md Yasin Azad Babu",bkash:"01719837668",target:120,photoUrl:"",lookupKey:"AT Mobile Store (Satkhira) [MILON - RET-49052]"},{id:"RET-34307",dsr:"MILON",name:"Toma Watch & Mobile Corner",market:"Tufan Com. More",owner:"Mr. Tanay",bkash:"01716463194",target:120,photoUrl:"",lookupKey:"Toma Watch & Mobile Corner [MILON - RET-34307]"},{id:"RET-45981",dsr:"MILON",name:"Mobile Store (Sat.Sadar)",market:"Satkhira Sadar",owner:"Mr. Gourango",bkash:"01732474570",target:45,photoUrl:"",lookupKey:"Mobile Store (Sat.Sadar) [MILON - RET-45981]"},{id:"RET-34306",dsr:"MILON",name:"RK Telecom",market:"Tufan Com. More",owner:"Mr. Gobindo Sadhu",bkash:"01716569884",target:95,photoUrl:"",lookupKey:"RK Telecom [MILON - RET-34306]"},{id:"RET-33505",dsr:"MILON",name:"Shimul Mobile",market:"Songita Mor Satkhria",owner:"Mr. Shimul",bkash:"01735287644",target:95,photoUrl:"",lookupKey:"Shimul Mobile [MILON - RET-33505]"},{id:"RET-49716",dsr:"MILON",name:"Mugdho Telecom",market:"Tufan Company More Satkhira",owner:"Md. Mostafijur Rahman",bkash:"01743617619",target:25,photoUrl:"",lookupKey:"Mugdho Telecom [MILON - RET-49716]"},{id:"RET-48091",dsr:"MILON",name:"IN TIME TELECOM (Satkhira)",market:"Satkhira",owner:"Abdul Al Mamun Shohag",bkash:"01746156572",target:45,photoUrl:"",lookupKey:"IN TIME TELECOM (Satkhira) [MILON - RET-48091]"},{id:"RET-25288",dsr:"MILON",name:"Mobile One",market:"Naher plaza",owner:"Md.Amenur",bkash:"01401943540",target:45,photoUrl:"",lookupKey:"Mobile One [MILON - RET-25288]"},{id:"RET-48986",dsr:"MILON",name:"Feroj Mobile Shop (Satkhira)",market:"Satkhira",owner:"Md Shahinur Rahman",bkash:"01755947218",target:25,photoUrl:"",lookupKey:"Feroj Mobile Shop (Satkhira) [MILON - RET-48986]"},{id:"RET-07186",dsr:"MILON",name:"Mobile Plus",market:"Tufan More",owner:"Mr.Ripon",bkash:"01774999000",target:25,photoUrl:"",lookupKey:"Mobile Plus [MILON - RET-07186]"},{id:"RET-49338",dsr:"MILON",name:"Give and Take (Satkhira)",market:"Satkhira",owner:"Mr. Mehedi",bkash:"01833832879",target:45,photoUrl:"",lookupKey:"Give and Take (Satkhira) [MILON - RET-49338]"},{id:"RET-40895",dsr:"MILON",name:"Mobile Square (New Market More)",market:"New Market More",owner:"Mr.Zakir Hossain",bkash:"01712523243",target:25,photoUrl:"",lookupKey:"Mobile Square (New Market More) [MILON - RET-40895]"},{id:"RET-49831",dsr:"MILON",name:"Mobile Zone (Satkhira)",market:"Satkhira",owner:"Mr. Elias Hossain",bkash:"01923344664",target:25,photoUrl:"",lookupKey:"Mobile Zone (Satkhira) [MILON - RET-49831]"},{id:"RET-47673",dsr:"MILON",name:"Mobile Gallery",market:"Satkhira Sadar",owner:"MD. Aliyul Islam",bkash:"01754505036",target:95,photoUrl:"",lookupKey:"Mobile Gallery [MILON - RET-47673]"},{id:"RET-49335",dsr:"MILON",name:"Net Telecom (Satkhira)",market:"Satkhira",owner:"Mr. Mostakin",bkash:"01965529190",target:45,photoUrl:"",lookupKey:"Net Telecom (Satkhira) [MILON - RET-49335]"},{id:"RET-49335-A",dsr:"MILON",name:"Amit Telecom (Satkhira)",market:"Satkhira",owner:"",bkash:"",target:25,photoUrl:"",lookupKey:"Amit Telecom (Satkhira) [MILON - RET-49335-A]"},{id:"RET-49335-B",dsr:"MILON",name:"Mobile Point",market:"Satkhira",owner:"",bkash:"",target:100,photoUrl:"",lookupKey:"Mobile Point [MILON - RET-49335-B]"},{id:"RET-07252",dsr:"HABIB",name:"Oishi Telecom",market:"Kalaroa Bazar",owner:"Mr.Lablu",bkash:"01914406131",target:90,photoUrl:"",lookupKey:"Oishi Telecom [HABIB - RET-07252]"},{id:"RET-07253",dsr:"HABIB",name:"Anik Telecom",market:"Kalaroa Bazar",owner:"Mr. Mokit",bkash:"01711211218",target:200,photoUrl:"",lookupKey:"Anik Telecom [HABIB - RET-07253]"},{id:"RET-07257",dsr:"HABIB",name:"Mobile Bazar",market:"Kalaroa Bazar",owner:"Mr.Hosain",bkash:"01782566216",target:45,photoUrl:"",lookupKey:"Mobile Bazar [HABIB - RET-07257]"},{id:"RET-12835",dsr:"HABIB",name:"Rakib Telecom",market:"Kalaroa Bazar",owner:"Md.Rakib",bkash:"01775594808",target:45,photoUrl:"",lookupKey:"Rakib Telecom [HABIB - RET-12835]"},{id:"RET-12836",dsr:"HABIB",name:"Ray sim Telecom",market:"Jaudanda",owner:"Monorangon Rai",bkash:"01712333998",target:25,photoUrl:"",lookupKey:"Ray sim Telecom [HABIB - RET-12836]"},{id:"RET-15449",dsr:"HABIB",name:"Active Telecom",market:"Kalaroa Bazar",owner:"Ashraful Islam",bkash:"01767427052",target:90,photoUrl:"",lookupKey:"Active Telecom [HABIB - RET-15449]"},{id:"RET-19482",dsr:"HABIB",name:"Tele Chat",market:"Kalaroa Bazar",owner:"Md.Sohel Rana (Babu)",bkash:"01734959487",target:45,photoUrl:"",lookupKey:"Tele Chat [HABIB - RET-19482]"},{id:"RET-20055",dsr:"HABIB",name:"Sakib Telecom",market:"Sonabariya Bazar",owner:"Md.Monir",bkash:"01766331130",target:45,photoUrl:"",lookupKey:"Sakib Telecom [HABIB - RET-20055]"},{id:"RET-20768",dsr:"HABIB",name:"Mim Telecom",market:"Kalaroa Bazar",owner:"Md.Saiful Islam",bkash:"01717416191",target:45,photoUrl:"",lookupKey:"Mim Telecom [HABIB - RET-20768]"},{id:"RET-22613",dsr:"HABIB",name:"Sona Moni Telecom",market:"Goira Bazar",owner:"Md. Jahangir",bkash:"01974112251",target:25,photoUrl:"",lookupKey:"Sona Moni Telecom [HABIB - RET-22613]"},{id:"RET-22886",dsr:"HABIB",name:"Bappi Telecom",market:"Kalaroa Bazar",owner:"Md.saiful Islam",bkash:"01920652465",target:25,photoUrl:"",lookupKey:"Bappi Telecom [HABIB - RET-22886]"},{id:"RET-25287",dsr:"HABIB",name:"Sohan Telecom",market:"Jaudanda",owner:"Md.Ileas",bkash:"01782775868",target:45,photoUrl:"",lookupKey:"Sohan Telecom [HABIB - RET-25287]"},{id:"RET-26489",dsr:"HABIB",name:"Jumuna Telecom",market:"Goira Bazar",owner:"Md.Mahabur Alam",bkash:"01722394640",target:25,photoUrl:"",lookupKey:"Jumuna Telecom [HABIB - RET-26489]"},{id:"RET-27166",dsr:"HABIB",name:"Vai Vai Telecom(Saroshkathi )",market:"Saroshkathi bazar",owner:"Sk.Sadi ( Rakhi )",bkash:"01711907460",target:25,photoUrl:"",lookupKey:"Vai Vai Telecom(Saroshkathi ) [HABIB - RET-27166]"},{id:"RET-30437",dsr:"HABIB",name:"Feroj Telecom",market:"Kalaroa Bazar",owner:"Mr. Feroj",bkash:"01858427788",target:25,photoUrl:"",lookupKey:"Feroj Telecom [HABIB - RET-30437]"},{id:"RET-31463",dsr:"HABIB",name:"Mobile Point (Goira)",market:"Goira, Kolarowa",owner:"Md. Golam Kibriya",bkash:"01713913144",target:25,photoUrl:"",lookupKey:"Mobile Point (Goira) [HABIB - RET-31463]"},{id:"RET-31646",dsr:"HABIB",name:"Shohag Telecom (Kolarowa)",market:"Kolarowa BAJAR",owner:"Shohag",bkash:"01933624660",target:45,photoUrl:"",lookupKey:"Shohag Telecom (Kolarowa) [HABIB - RET-31646]"},{id:"RET-32615",dsr:"HABIB",name:"Mim Telecom",market:"Kalaroa",owner:"Mr. Battu",bkash:"01916520713",target:45,photoUrl:"",lookupKey:"Mim Telecom [HABIB - RET-32615]"},{id:"RET-33703",dsr:"HABIB",name:"Gazi Telecom (Khordor Bazar)",market:"Khordor Bazar",owner:"Mr. Millu",bkash:"01650263233",target:25,photoUrl:"",lookupKey:"Gazi Telecom (Khordor Bazar) [HABIB - RET-33703]"},{id:"RET-34622",dsr:"HABIB",name:"Touhid Telecom (Kazir-Hat)",market:"Kazir-Hat",owner:"Mr. Touhid",bkash:"01937717821",target:25,photoUrl:"",lookupKey:"Touhid Telecom (Kazir-Hat) [HABIB - RET-34622]"},{id:"RET-35324",dsr:"HABIB",name:"Shoccho Telecom",market:"Kolarowa Satkhira",owner:"MR. Foisal",bkash:"01718286519",target:25,photoUrl:"",lookupKey:"Shoccho Telecom [HABIB - RET-35324]"},{id:"RET-37720",dsr:"HABIB",name:"Mobile Galary (Kolaroa)",market:"KOLAROWA",owner:"Mr. Amirul",bkash:"01718110343",target:25,photoUrl:"",lookupKey:"Mobile Galary (Kolaroa) [HABIB - RET-37720]"},{id:"RET-38911",dsr:"HABIB",name:"Tarikul Telecom (Kazirhat)",market:"Kazirhat Kolarowa",owner:"Mr. Tarikul",bkash:"01785075759",target:25,photoUrl:"",lookupKey:"Tarikul Telecom (Kazirhat) [HABIB - RET-38911]"},{id:"RET-39632",dsr:"HABIB",name:"Farahabe Telecom",market:"Kalaroa Bazar",owner:"Md. Jashim",bkash:"01781155816",target:45,photoUrl:"",lookupKey:"Farahabe Telecom [HABIB - RET-39632]"},{id:"RET-43892",dsr:"HABIB",name:"Imran Telecom",market:"Kolarowa",owner:"Mr. Imran",bkash:"01613291945",target:45,photoUrl:"",lookupKey:"Imran Telecom [HABIB - RET-43892]"},{id:"RET-46369",dsr:"HABIB",name:"Mahi Telecom (Kolarowa)",market:"Kolarowa",owner:"Md. Mahir",bkash:"01645526433",target:25,photoUrl:"",lookupKey:"Mahi Telecom (Kolarowa) [HABIB - RET-46369]"},{id:"RET-47005",dsr:"HABIB",name:"Hujaifa Telecom (Jhaudanga)",market:"Jhaudanga Satkhira",owner:"Mr. Tarikul Islam",bkash:"01768100150",target:25,photoUrl:"",lookupKey:"Hujaifa Telecom (Jhaudanga) [HABIB - RET-47005]"},{id:"RET-48782",dsr:"HABIB",name:"Matry Chaya Telecom (Sonabaria)",market:"Sonabaria Kolarowa Satkhira",owner:"Abdul Malek",bkash:"01711071370",target:25,photoUrl:"",lookupKey:"Matry Chaya Telecom (Sonabaria) [HABIB - RET-48782]"},{id:"RET-49095",dsr:"HABIB",name:"Takwa Telecom (Soroskathi)",market:"Satkhira",owner:"Mr Takwa",bkash:"01771246580",target:25,photoUrl:"",lookupKey:"Takwa Telecom (Soroskathi) [HABIB - RET-49095]"},{id:"RET-49332",dsr:"HABIB",name:"Himel Telecom (Jhaudanga)",market:"Satkhira",owner:"Mr. Himel",bkash:"01312154650",target:90,photoUrl:"",lookupKey:"Himel Telecom (Jhaudanga) [HABIB - RET-49332]"},{id:"RET-49575",dsr:"HABIB",name:"Leon Telecom (Jhaudanga)",market:"Satkhira",owner:"Mr. Leon",bkash:"01641625725",target:25,photoUrl:"",lookupKey:"Leon Telecom (Jhaudanga) [HABIB - RET-49575]"},{id:"RET-49893",dsr:"HABIB",name:"Noyon Telecom",market:"Satkhira",owner:"Mr. Noyon",bkash:"01325212356",target:25,photoUrl:"",lookupKey:"Noyon Telecom [HABIB - RET-49893]"},{id:"RET-50728",dsr:"HABIB",name:"Arif Telecom",market:"Kalaroa Bus Stand Near Sonali Bank",owner:"Mr. Arif Hossain",bkash:"01926866400",target:25,photoUrl:"",lookupKey:"Arif Telecom [HABIB - RET-50728]"},{id:"RET-48059",dsr:"RANA",name:"Sagor Telecom (Assasuni)",market:"Assasuni",owner:"Md. Sagor",bkash:"01311272717",target:45,photoUrl:"",lookupKey:"Sagor Telecom (Assasuni) [RANA - RET-48059]"},{id:"RET-48057",dsr:"RANA",name:"Azmeera Telecom (Kadakathi)",market:"Kadakathi",owner:"Md. Azmeer Hossain",bkash:"01567857067",target:25,photoUrl:"",lookupKey:"Azmeera Telecom (Kadakathi) [RANA - RET-48057]"},{id:"RET-44575",dsr:"RANA",name:"Monjur Telecom (Brommorajpur)",market:"Brommorajpur Satkhira",owner:"Md Moklesur Rahman",bkash:"01636376960",target:25,photoUrl:"",lookupKey:"Monjur Telecom (Brommorajpur) [RANA - RET-44575]"},{id:"RET-30712",dsr:"RANA",name:"Soidiya Telecom",market:"Bashtala Bazar",owner:"Mr.Nuruzzaman",bkash:"01719193576",target:45,photoUrl:"",lookupKey:"Soidiya Telecom [RANA - RET-30712]"},{id:"RET-23884",dsr:"RANA",name:"Ania Telecom",market:"Protapnagar Bazar",owner:"Md.Alamin",bkash:"01718931365",target:45,photoUrl:"",lookupKey:"Ania Telecom [RANA - RET-23884]"},{id:"RET-07218",dsr:"RANA",name:"Labiba Enterprise",market:"Saltatola",owner:"Mr.Mejbaul Huque",bkash:"01712410306",target:25,photoUrl:"",lookupKey:"Labiba Enterprise [RANA - RET-07218]"},{id:"RET-19776",dsr:"RANA",name:"Anwara Telecom",market:"Asasuni Bazar",owner:"Md.Letu",bkash:"01712737601",target:45,photoUrl:"",lookupKey:"Anwara Telecom [RANA - RET-19776]"},{id:"RET-33850",dsr:"RANA",name:"Minarul Telecom",market:"Hari Banga",owner:"Mr. Minarul",bkash:"01714431536",target:90,photoUrl:"",lookupKey:"Minarul Telecom [RANA - RET-33850]"},{id:"RET-49339",dsr:"RANA",name:"Razib Telecom (Bisort Bazar)",market:"Satkhira",owner:"Mr. Razib",bkash:"01714683176",target:300,photoUrl:"",lookupKey:"Razib Telecom (Bisort Bazar) [RANA - RET-49339]"},{id:"RET-35658",dsr:"RANA",name:"Mim Telecom (Budhata)",market:"Budhata Satkhira",owner:"MR. Anisur",bkash:"01714740425",target:25,photoUrl:"",lookupKey:"Mim Telecom (Budhata) [RANA - RET-35658]"},{id:"RET-18474",dsr:"RANA",name:"Naim Telecom",market:"Asasuni Bazar",owner:"Md.Ismail Hosan",bkash:"01716423210",target:45,photoUrl:"",lookupKey:"Naim Telecom [RANA - RET-18474]"},{id:"RET-07287",dsr:"RANA",name:"Azmeer Telecom",market:"Paruliya Bazar",owner:"Mr.Asafur",bkash:"01734487830",target:45,photoUrl:"",lookupKey:"Azmeer Telecom [RANA - RET-07287]"},{id:"RET-25502",dsr:"RANA",name:"Famous Telecom",market:"Fingri Bazar",owner:"Sandip Kumar",bkash:"01718221172",target:45,photoUrl:"",lookupKey:"Famous Telecom [RANA - RET-25502]"},{id:"RET-07246",dsr:"RANA",name:"Mohidul Telecom",market:"Bashtala Bazar",owner:"Mr. Mohidul",bkash:"01718552271",target:45,photoUrl:"",lookupKey:"Mohidul Telecom [RANA - RET-07246]"},{id:"RET-38289",dsr:"RANA",name:"SONALI TELECOM",market:"Tetulia Bazar SATKHIRA",owner:"Mr. Debashish",bkash:"01718656711",target:25,photoUrl:"",lookupKey:"SONALI TELECOM [RANA - RET-38289]"},{id:"RET-43771",dsr:"RANA",name:"Shana Telecom",market:"Fingry Bazar Satkhira",owner:"Monirul Shana",bkash:"01718929500",target:90,photoUrl:"",lookupKey:"Shana Telecom [RANA - RET-43771]"},{id:"RET-48598",dsr:"RANA",name:"Forhad Telecom (Mohishkur)",market:"Assasuni",owner:"Mr. Forhad",bkash:"01721364952",target:25,photoUrl:"",lookupKey:"Forhad Telecom (Mohishkur) [RANA - RET-48598]"},{id:"RET-29026",dsr:"RANA",name:"Selim Mobile Corner",market:"Paruliya Bazar",owner:"Mr.Selim Hossain",bkash:"01722823623",target:25,photoUrl:"",lookupKey:"Selim Mobile Corner [RANA - RET-29026]"},{id:"RET-07286",dsr:"RANA",name:"Abdullah Telecom",market:"Paruliya Bazar",owner:"Md. Selim",bkash:"01618852920",target:45,photoUrl:"",lookupKey:"Abdullah Telecom [RANA - RET-07286]"},{id:"RET-23882",dsr:"RANA",name:"Khan Telecom",market:"Uzirpur Bazar",owner:"Md.Maruf Hossan",bkash:"01730161972",target:45,photoUrl:"",lookupKey:"Khan Telecom [RANA - RET-23882]"},{id:"RET-19483",dsr:"RANA",name:"Bacchu Telecom",market:"Asasuni Bazar",owner:"Md.Ashahun Habib (Bacchu)",bkash:"01734800992",target:45,photoUrl:"",lookupKey:"Bacchu Telecom [RANA - RET-19483]"},{id:"RET-33698",dsr:"RANA",name:"ityadi Telecom (Dhulia)",market:"Dhulia",owner:"Mr. Ibrahim Hosan",bkash:"01736329757",target:25,photoUrl:"",lookupKey:"ityadi Telecom (Dhulia) [RANA - RET-33698]"},{id:"RET-19771",dsr:"RANA",name:"Kamrul Telecom",market:"Asasuni Bazar",owner:"md.kamrul",bkash:"01736884743",target:45,photoUrl:"",lookupKey:"Kamrul Telecom [RANA - RET-19771]"},{id:"RET-25504",dsr:"RANA",name:"Shadu Telecom",market:"Fingri Bazar",owner:"Manik Shadu",bkash:"01717583306",target:45,photoUrl:"",lookupKey:"Shadu Telecom [RANA - RET-25504]"},{id:"RET-44086",dsr:"RANA",name:"Mayer Doa (Bangdha)",market:"Bangdha Satkhira",owner:"Md. Dalim",bkash:"01748718528",target:45,photoUrl:"",lookupKey:"Mayer Doa (Bangdha) [RANA - RET-44086]"},{id:"RET-34659",dsr:"RANA",name:"Milon Telecom (Bangdha)",market:"Bangdha",owner:"Mr. Milon",bkash:"01710335654",target:45,photoUrl:"",lookupKey:"Milon Telecom (Bangdha) [RANA - RET-34659]"},{id:"RET-48056",dsr:"RANA",name:"Vai Vai Mobile Shop (Budhata)",market:"Budhata",owner:"Shohag Shohan",bkash:"01761500631",target:90,photoUrl:"",lookupKey:"Vai Vai Mobile Shop (Budhata) [RANA - RET-48056]"},{id:"RET-15442",dsr:"RANA",name:"Habibullah Mobile House",market:"Paruliya Bazar",owner:"Md. Habibullah",bkash:"01767459869",target:45,photoUrl:"",lookupKey:"Habibullah Mobile House [RANA - RET-15442]"},{id:"RET-33510",dsr:"RANA",name:"Mayer Doya (Hari Banga)",market:"Hari Banga Bazar",owner:"Rojob Ali",bkash:"01768444507",target:45,photoUrl:"",lookupKey:"Mayer Doya (Hari Banga) [RANA - RET-33510]"},{id:"RET-24298",dsr:"RANA",name:"Suborna Telecom",market:"Bisort Bazar",owner:"Md.Hasan",bkash:"01921178888",target:45,photoUrl:"",lookupKey:"Suborna Telecom [RANA - RET-24298]"},{id:"RET-48778",dsr:"RANA",name:"Buli Mobile Shop (Protapnogor)",market:"Protapnogor",owner:"Abdul Malek",bkash:"01814455458",target:100,photoUrl:"",lookupKey:"Buli Mobile Shop (Protapnogor) [RANA - RET-48778]"},{id:"RET-44664",dsr:"RANA",name:"Babul Telecom (Cheutia)",market:"Cheutia",owner:"Mr. Babul",bkash:"01783512010",target:45,photoUrl:"",lookupKey:"Babul Telecom (Cheutia) [RANA - RET-44664]"},{id:"RET-34309",dsr:"RANA",name:"Rafi Telecom & Studio",market:"Goaldanga Bazar Assasuni Satkhira",owner:"Mr. Raju Ahmed",bkash:"01740617235",target:45,photoUrl:"",lookupKey:"Rafi Telecom & Studio [RANA - RET-34309]"},{id:"RET-47986",dsr:"RANA",name:"Jahid Telecom",market:"Anuliya Assashuni",owner:"Md. Jahid Hasan",bkash:"01865172762",target:45,photoUrl:"",lookupKey:"Jahid Telecom [RANA - RET-47986]"},{id:"RET-49832",dsr:"RANA",name:"Sumaiya Telecom (Cheutiya)",market:"Satkhira",owner:"Muktajul Sorder",bkash:"01911263661",target:45,photoUrl:"",lookupKey:"Sumaiya Telecom (Cheutiya) [RANA - RET-49832]"},{id:"RET-49753",dsr:"RANA",name:"Mehjabin Telecom (Cheutia)",market:"Satkhira",owner:"Md Samim",bkash:"01911946664",target:100,photoUrl:"",lookupKey:"Mehjabin Telecom (Cheutia) [RANA - RET-49753]"},{id:"RET-28911",dsr:"RANA",name:"Sardar Telecom",market:"Bisort Bazar",owner:"Mr. Shawan",bkash:"01912190164",target:100,photoUrl:"",lookupKey:"Sardar Telecom [RANA - RET-28911]"},{id:"RET-51712",dsr:"RANA",name:"Firoz Telecom",market:"Dargapur Bazar",owner:"Md Firoz Hossain",bkash:"01912660048",target:100,photoUrl:"",lookupKey:"Firoz Telecom [RANA - RET-51712]"},{id:"RET-19486",dsr:"RANA",name:"Maymuna Telecom",market:"Asasuni Bazar",owner:"Md. Nur Hosan",bkash:"01950142434",target:100,photoUrl:"",lookupKey:"Maymuna Telecom [RANA - RET-19486]"},{id:"RET-48597",dsr:"RANA",name:"Noyon Telecom (Budhata)",market:"Budhata",owner:"Mr. Noyon",bkash:"01917178216",target:45,photoUrl:"",lookupKey:"Noyon Telecom (Budhata) [RANA - RET-48597]"},{id:"RET-37726",dsr:"RANA",name:"Jable Nur Telecom (Protabnagar)",market:"Taltola Protabnagar",owner:"Mr. Jable",bkash:"01918968606",target:45,photoUrl:"",lookupKey:"Jable Nur Telecom (Protabnagar) [RANA - RET-37726]"},{id:"RET-19773",dsr:"RANA",name:"Sumon Telecom",market:"Asasuni Bazar",owner:"Md.Latifur Rahaman (sumon)",bkash:"01729689122",target:45,photoUrl:"",lookupKey:"Sumon Telecom [RANA - RET-19773]"},{id:"RET-23886",dsr:"RANA",name:"Jakir Teleco",market:"Bisort Bazar",owner:"Md.Sahinur",bkash:"01711285106",target:100,photoUrl:"",lookupKey:"Jakir Teleco [RANA - RET-23886]"},{id:"RET-38637",dsr:"RANA",name:"Rasel Telecom",market:"Budhata",owner:"Mr. Rasel",bkash:"01931779018",target:45,photoUrl:"",lookupKey:"Rasel Telecom [RANA - RET-38637]"},{id:"RET-49334",dsr:"RANA",name:"Bismillah Telecom (Khazra)",market:"Satkhira",owner:"Md. Sattar Ali Morol",bkash:"01911735600",target:100,photoUrl:"",lookupKey:"Bismillah Telecom (Khazra) [RANA - RET-49334]"},{id:"RET-EXTRA-RANA",dsr:"RANA",name:"EXTRA TELECOM",market:"Satkhira",owner:"",bkash:"",target:500,photoUrl:"",lookupKey:"EXTRA TELECOM [RANA - RET-EXTRA-RANA]"},{id:"RET-33700",dsr:"RUHUL",name:"Vai Vai Telecom (Basdha)",market:"Basdha",owner:"Md. Shamim",bkash:"01300521944",target:25,photoUrl:"",lookupKey:"Vai Vai Telecom (Basdha) [RUHUL - RET-33700]"},{id:"RET-43898",dsr:"RUHUL",name:"Rayhan Telecom",market:"Boikary",owner:"Mr. Rayhan",bkash:"01322504358",target:10,photoUrl:"",lookupKey:"Rayhan Telecom [RUHUL - RET-43898]"},{id:"RET-40840",dsr:"RUHUL",name:"A.R.M Electronics and Telecom",market:"Madhobkati Bazar",owner:"Md. Munna Hossain",bkash:"01626738994",target:25,photoUrl:"",lookupKey:"A.R.M Electronics and Telecom [RUHUL - RET-40840]"},{id:"RET-29588",dsr:"RUHUL",name:"jakir telecom",market:"Akhirakhula Bazar",owner:"Jakir Hossain",bkash:"01636393984",target:10,photoUrl:"",lookupKey:"jakir telecom [RUHUL - RET-29588]"},{id:"RET-46371",dsr:"RUHUL",name:"Anwar Telecom (Patkelghata)",market:"Patkelghata",owner:"Mr. Arif",bkash:"01701126215",target:10,photoUrl:"",lookupKey:"Anwar Telecom (Patkelghata) [RUHUL - RET-46371]"},{id:"RET-29587",dsr:"RUHUL",name:"Alim Telecom",market:"Akhirakhula Bazar",owner:"Abdul Alim",bkash:"01710849455",target:25,photoUrl:"",lookupKey:"Alim Telecom [RUHUL - RET-29587]"},{id:"RET-48433",dsr:"RUHUL",name:"Clinton Telecom (Patkelghata)",market:"Patkelghata",owner:"Mr. Clinton",bkash:"01711212160",target:15,photoUrl:"",lookupKey:"Clinton Telecom (Patkelghata) [RUHUL - RET-48433]"},{id:"RET-20053",dsr:"RUHUL",name:"Shaikh Telecom",market:"Patkelghata",owner:"SK. Rokonuzzaman",bkash:"01711344292",target:10,photoUrl:"",lookupKey:"Shaikh Telecom [RUHUL - RET-20053]"},{id:"RET-26197",dsr:"RUHUL",name:"Rakib Telecom",market:"Baikari Bazar",owner:"Md.Rakibuddin",bkash:"01857002363",target:10,photoUrl:"",lookupKey:"Rakib Telecom [RUHUL - RET-26197]"},{id:"RET-25284",dsr:"RUHUL",name:"Murad Telecom",market:"kathunda Bazar",owner:"Md Salim",bkash:"01714848633",target:25,photoUrl:"",lookupKey:"Murad Telecom [RUHUL - RET-25284]"},{id:"RET-48781",dsr:"RUHUL",name:"New Mobile Fait (Patkelghata)",market:"Patkelghata",owner:"Md Ruhul Kuddus",bkash:"01714962111",target:100,photoUrl:"",lookupKey:"New Mobile Fait (Patkelghata) [RUHUL - RET-48781]"},{id:"RET-26195",dsr:"RUHUL",name:"Kamrul Telecom",market:"Abadarhat",owner:"Md.Kamrul",bkash:"01615292801",target:25,photoUrl:"",lookupKey:"Kamrul Telecom [RUHUL - RET-26195]"},{id:"RET-30940",dsr:"RUHUL",name:"Nishi Telecom",market:"Baliadanga, Satkhira",owner:"Nishi",bkash:"01716531315",target:10,photoUrl:"",lookupKey:"Nishi Telecom [RUHUL - RET-30940]"},{id:"RET-41651",dsr:"RUHUL",name:"Sun Telecom",market:"Tuzulpur Bazar",owner:"Md.Najim",bkash:"01716865803",target:10,photoUrl:"",lookupKey:"Sun Telecom [RUHUL - RET-41651]"},{id:"RET-46600",dsr:"RUHUL",name:"Tuli Telecom (Dolua)",market:"Dolua",owner:"Mr. Baka Chand Mondol",bkash:"01717916645",target:25,photoUrl:"",lookupKey:"Tuli Telecom (Dolua) [RUHUL - RET-46600]"},{id:"RET-26200",dsr:"RUHUL",name:"Aria Telecom",market:"Kadom Tala",owner:"Md.Miraz Hosan",bkash:"01719333292",target:15,photoUrl:"",lookupKey:"Aria Telecom [RUHUL - RET-26200]"},{id:"RET-07269",dsr:"RUHUL",name:"Anita Telecom",market:"Patkalghata",owner:"Mr. Paritosh Das",bkash:"01719392026",target:45,photoUrl:"",lookupKey:"Anita Telecom [RUHUL - RET-07269]"},{id:"RET-24303",dsr:"RUHUL",name:"Farha Telecom",market:"Patkalghata",owner:"Md.Shafi",bkash:"01720524814",target:25,photoUrl:"",lookupKey:"Farha Telecom [RUHUL - RET-24303]"},{id:"RET-31370",dsr:"RUHUL",name:"Antorik Telecom",market:"Dalua Patkelghata",owner:"Biswanath Mondol",bkash:"01721919228",target:25,photoUrl:"",lookupKey:"Antorik Telecom [RUHUL - RET-31370]"},{id:"RET-32355",dsr:"RUHUL",name:"Chumki Telecom (30 Mile)",market:"30 Mile Patkelghata",owner:"Mr. Amit Kumar Gain",bkash:"01722645347",target:10,photoUrl:"",lookupKey:"Chumki Telecom (30 Mile) [RUHUL - RET-32355]"},{id:"RET-23881",dsr:"RUHUL",name:"MM Telecom",market:"Patkalghata",owner:"Md.Mohidul Islam",bkash:"01724618564",target:10,photoUrl:"",lookupKey:"MM Telecom [RUHUL - RET-23881]"},{id:"RET-46512",dsr:"RUHUL",name:"Imam Telecom (Kathonda)",market:"Kathonda",owner:"Mr. Imam",bkash:"01726848989",target:10,photoUrl:"",lookupKey:"Imam Telecom (Kathonda) [RUHUL - RET-46512]"},{id:"RET-27757",dsr:"RUHUL",name:"Rossni Telecom",market:"Bhomara",owner:"Md.Liyakot",bkash:"01952100139",target:10,photoUrl:"",lookupKey:"Rossni Telecom [RUHUL - RET-27757]"},{id:"RET-44688",dsr:"RUHUL",name:"Ikbal Telecom (Kushkhali)",market:"Kushkhali",owner:"Mr. Ikbal",bkash:"01728903878",target:10,photoUrl:"",lookupKey:"Ikbal Telecom (Kushkhali) [RUHUL - RET-44688]"},{id:"RET-27372",dsr:"RUHUL",name:"Labsha Telecom",market:"Kadom Tala",owner:"Kazi. Farid Hossain",bkash:"01731932132",target:10,photoUrl:"",lookupKey:"Labsha Telecom [RUHUL - RET-27372]"},{id:"RET-48432",dsr:"RUHUL",name:"Gazi Telecom (Satani)",market:"Satani",owner:"Mr. Masum Kabir",bkash:"01734558383",target:10,photoUrl:"",lookupKey:"Gazi Telecom (Satani) [RUHUL - RET-48432]"},{id:"RET-43670",dsr:"RUHUL",name:"Rafid Telecom",market:"Badamtala Vomra Satkhira",owner:"Mr. ZillurRahman",bkash:"01734661866",target:10,photoUrl:"",lookupKey:"Rafid Telecom [RUHUL - RET-43670]"},{id:"RET-49894",dsr:"RUHUL",name:"Ali Telecom",market:"Satkhira",owner:"Ali Hossain",bkash:"01736429365",target:15,photoUrl:"",lookupKey:"Ali Telecom [RUHUL - RET-49894]"},{id:"RET-15440",dsr:"RUHUL",name:"Mom Telecom",market:"Patkalghata",owner:"Md. Zillur Rahaman",bkash:"01739652372",target:10,photoUrl:"",lookupKey:"Mom Telecom [RUHUL - RET-15440]"},{id:"RET-48779",dsr:"RUHUL",name:"Modina Telecom (Reuie Bazar)",market:"Reuie Bazar",owner:"Md Shohid Hussain",bkash:"01740531417",target:25,photoUrl:"",lookupKey:"Modina Telecom (Reuie Bazar) [RUHUL - RET-48779]"},{id:"RET-32484",dsr:"RUHUL",name:"S.T. Telecom (Baliadanga)",market:"Baliadanga",owner:"Mr. Torikul",bkash:"01740617264",target:10,photoUrl:"",lookupKey:"S.T. Telecom (Baliadanga) [RUHUL - RET-32484]"},{id:"RET-43899",dsr:"RUHUL",name:"Shuvro Telecom",market:"Alipur Bazar Khola",owner:"Mr. Uttam Sarkar",bkash:"01740651092",target:10,photoUrl:"",lookupKey:"Shuvro Telecom [RUHUL - RET-43899]"},{id:"RET-49582",dsr:"RUHUL",name:"Sadia Telecom",market:"Satkhira",owner:"Mr. Abdul Mazed",bkash:"01740906303",target:15,photoUrl:"",lookupKey:"Sadia Telecom [RUHUL - RET-49582]"},{id:"RET-07191",dsr:"RUHUL",name:"Arif Telecom",market:"Basda",owner:"Md. Arif Hossain",bkash:"01743923736",target:25,photoUrl:"",lookupKey:"Arif Telecom [RUHUL - RET-07191]"},{id:"RET-26203",dsr:"RUHUL",name:"Mobile Point",market:"Patkalghata",owner:"Md.Mahabubur Rahman",bkash:"01731344426",target:25,photoUrl:"",lookupKey:"Mobile Point [RUHUL - RET-26203]"},{id:"RET-44579",dsr:"RUHUL",name:"Sathi Telecom (Vomra)",market:"Vomra Satkhira",owner:"MD. Faruk Hossain",bkash:"01749954700",target:10,photoUrl:"",lookupKey:"Sathi Telecom (Vomra) [RUHUL - RET-44579]"},{id:"RET-44665",dsr:"RUHUL",name:"Mamun Telecom (Patkelghata)",market:"Patkelghata",owner:"Mr. Mamun Hossain",bkash:"01750145428",target:10,photoUrl:"",lookupKey:"Mamun Telecom (Patkelghata) [RUHUL - RET-44665]"},{id:"RET-39631",dsr:"RUHUL",name:"Samim Telecom",market:"Baliadanga Bazarsatkhira Sador",owner:"Md.Samim",bkash:"01873530777",target:10,photoUrl:"",lookupKey:"Samim Telecom [RUHUL - RET-39631]"},{id:"RET-26194",dsr:"RUHUL",name:"Saida Telecom",market:"Raio Bazar",owner:"Md.Hafizul",bkash:"01755654555",target:25,photoUrl:"",lookupKey:"Saida Telecom [RUHUL - RET-26194]"},{id:"RET-30943",dsr:"RUHUL",name:"Vai Vai Telecom",market:"Kathonda Bazar, Satkhira",owner:"MD. Munna",bkash:"01755943922",target:10,photoUrl:"",lookupKey:"Vai Vai Telecom [RUHUL - RET-30943]"},{id:"RET-32495",dsr:"RUHUL",name:"Rahman Telecom (Keragachi)",market:"Keragachi",owner:"Mr. Rahman",bkash:"01757822677",target:10,photoUrl:"",lookupKey:"Rahman Telecom (Keragachi) [RUHUL - RET-32495]"},{id:"RET-32612",dsr:"RUHUL",name:"Sumon Mobile Center",market:"Satani Bazar",owner:"Mr. Sumon",bkash:"01811997787",target:10,photoUrl:"",lookupKey:"Sumon Mobile Center [RUHUL - RET-32612]"},{id:"RET-48436",dsr:"RUHUL",name:"Sarder Telecom (Kholishkhali)",market:"Kholishkhali",owner:"Md. Liakat Sarder",bkash:"01761758020",target:25,photoUrl:"",lookupKey:"Sarder Telecom (Kholishkhali) [RUHUL - RET-48436]"},{id:"RET-49421",dsr:"RUHUL",name:"Shayan Mobile & Studio (Boikary)",market:"Satkhira",owner:"Tuhin & Tushar",bkash:"01764431686",target:10,photoUrl:"",lookupKey:"Shayan Mobile & Studio (Boikary) [RUHUL - RET-49421]"},{id:"RET-48434",dsr:"RUHUL",name:"Padma Telecom (Patkelghata)",market:"Patkelghata",owner:"Mr. Probir Kumar",bkash:"01766777577",target:10,photoUrl:"",lookupKey:"Padma Telecom (Patkelghata) [RUHUL - RET-48434]"},{id:"RET-19772",dsr:"RUHUL",name:"vai Vai Telecom",market:"Basda",owner:"Md.Anarul Islam",bkash:"01760109848",target:45,photoUrl:"",lookupKey:"vai Vai Telecom [RUHUL - RET-19772]"},{id:"RET-25285",dsr:"RUHUL",name:"Musharaf Telecom",market:"kathunda Bazar",owner:"Md.Mosharaf",bkash:"01757815601",target:15,photoUrl:"",lookupKey:"Musharaf Telecom [RUHUL - RET-25285]"},{id:"RET-44577",dsr:"RUHUL",name:"Mahamudul Telecom (Kathonda)",market:"Kathonda",owner:"MD. Mahamudul",bkash:"01785759513",target:15,photoUrl:"",lookupKey:"Mahamudul Telecom (Kathonda) [RUHUL - RET-44577]"},{id:"RET-26198",dsr:"RUHUL",name:"Mobile Watch",market:"Kathunda Bazar",owner:"Md.Bablu",bkash:"01750121255",target:190,photoUrl:"",lookupKey:"Mobile Watch [RUHUL - RET-26198]"},{id:"RET-37886",dsr:"RUHUL",name:"Mobile Corner",market:"Kathonda",owner:"Mr. Saddam",bkash:"01863330000",target:10,photoUrl:"",lookupKey:"Mobile Corner [RUHUL - RET-37886]"},{id:"RET-43773",dsr:"RUHUL",name:"Arafat Telecom",market:"Akhrakhola Satkhira",owner:"Md. Arafat",bkash:"01890555590",target:25,photoUrl:"",lookupKey:"Arafat Telecom [RUHUL - RET-43773]"},{id:"RET-30944",dsr:"RUHUL",name:"MM Telecom",market:"Satani Bazar, Satkhira",owner:"Md. Moshiur",bkash:"01910306030",target:10,photoUrl:"",lookupKey:"MM Telecom [RUHUL - RET-30944]"},{id:"RET-42140",dsr:"RUHUL",name:"Jahid Telecom",market:"Patkelghata Bazar",owner:"Mr. Jahid",bkash:"01919354113",target:25,photoUrl:"",lookupKey:"Jahid Telecom [RUHUL - RET-42140]"},{id:"RET-36442",dsr:"RUHUL",name:"Vomra Tredars (Vomra)",market:"Vomra",owner:"Md. Sayed",bkash:"01922302221",target:25,photoUrl:"",lookupKey:"Vomra Tredars (Vomra) [RUHUL - RET-36442]"},{id:"RET-25283",dsr:"RUHUL",name:"Azad Telecom",market:"Basda",owner:"Md.Boni Amin (Azad)",bkash:"01924215786",target:15,photoUrl:"",lookupKey:"Azad Telecom [RUHUL - RET-25283]"},{id:"RET-26981",dsr:"RUHUL",name:"Saukhin Telecom",market:"Kuskhali bazar",owner:"Md.Oliullah",bkash:"01974672172",target:25,photoUrl:"",lookupKey:"Saukhin Telecom [RUHUL - RET-26981]"},{id:"RET-48435",dsr:"RUHUL",name:"Sajib Telecom (Tujolpur)",market:"Tujolpur",owner:"Mr. Sajib",bkash:"01989303843",target:10,photoUrl:"",lookupKey:"Sajib Telecom (Tujolpur) [RUHUL - RET-48435]"}
-];
-
-async function cfPost(path, bodyObj) {
-  try {
-    const r = await fetch(CF_API + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bodyObj)
-    });
-    return await r.json();
-  } catch (e) { return { error: e.message }; }
+function handleAuthExpired() {
+  if (!currentUser) return;
+  alert('লগইন সেশন শেষ হয়ে গেছে। আবার লগইন করুন।');
+  clearLocalSession();
+  renderLoginGate();
 }
 
+async function cfRequest(method, path, bodyObj) {
+  try {
+    const headers = { 'Authorization': 'Bearer ' + getAuthToken() };
+    if (bodyObj !== undefined) headers['Content-Type'] = 'application/json';
+    const r = await fetch(CF_API + path, { method, headers, cache: 'no-store', body: bodyObj !== undefined ? JSON.stringify(bodyObj) : undefined });
+    const data = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
+    if (r.status === 401 && data.code === 'AUTH') handleAuthExpired();
+    if (!r.ok && !data.error) data.error = 'HTTP ' + r.status;
+    return data;
+  } catch (e) { return { error: e.message }; }
+}
+const cfPost = (path, bodyObj) => cfRequest('POST', path, bodyObj || {});
+const cfGet = (path) => cfRequest('GET', path);
 
-let users = JSON.parse(localStorage.getItem('md_users') || 'null') || DEFAULT_USERS;
-let currentUser = localStorage.getItem('md_session_user') || null;
+// Logged-in user (role/dsr are for showing the right screens; the server enforces the real permissions)
+let sessionInfo = JSON.parse(localStorage.getItem('md_session_info') || 'null');
+let users = {};
+let currentUser = (sessionInfo && getAuthToken()) ? sessionInfo.id : null;
 let tabHistory = ['entry'];
 let retailers = [];
 let entries = [];
@@ -901,44 +926,50 @@ window.onload = function() {
   document.getElementById('lotDrawDate').value = todayStr;
   renderDeadlineCountdown();
   setupBackNavigationGuard();
-  if (currentUser && users[currentUser]) {
+  if (currentUser) {
     document.getElementById('loginGate').classList.add('hidden');
     document.getElementById('mainPortal').classList.remove('hidden');
     applyUserPermissions();
+    loadPortalState();
   } else {
     currentUser = null;
     renderLoginGate();
   }
-  (async () => {
-  try {
-    const r = await fetch(CF_API + '/api/portal/state', { cache: 'no-store' });
-    if (r.ok) {
-      const res = await r.json();
-      const fetchedRet = (res.retailers || []).map((x, i) => ({
-        ...x,
-        rowIndex: x.rowIndex || (5 + i),
-        lookupKey: x.lookupKey || `${x.name} [${x.dsr} - ${x.id || 'NO-ID'}]`
-      }));
-      retailers = fetchedRet.length ? fetchedRet : SEED_RETAILERS.map((x, i) => ({ ...x, rowIndex: 5 + i, sl: i + 1 }));
-      entries = res.entries || [];
-      gifts = res.gifts || {};
-      if (res.winners) lotteryWinners = res.winners;
-      if (res.giftItems) lotteryGiftItems = res.giftItems;
-      if (res.dec31Gifts) dec31ExclusiveGifts = res.dec31Gifts;
-      if (res.payouts) payouts = res.payouts;
-      if (res.audits) audits = res.audits;
-      localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
-      localStorage.setItem('md_cache_entries', JSON.stringify(entries));
-      setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
-      if (currentUser) refreshAllUI();
-      return;
-    }
-  } catch (_) {}
-  retailers = SEED_RETAILERS.map((x, i) => ({ ...x, rowIndex: 5 + i, sl: i + 1 }));
-  setSyncStatus('● Local Seed Ready', 'bg-blue-600');
-  if (currentUser) refreshAllUI();
-})();
 };
+
+async function loadPortalState() {
+  setSyncStatus('Loading...', 'bg-amber-500');
+  const res = await cfGet('/api/portal/state');
+  if (res && !res.error) {
+    retailers = (res.retailers || []).map((x, i) => ({
+      ...x,
+      rowIndex: x.rowIndex || (5 + i),
+      lookupKey: x.lookupKey || `${x.name} [${x.dsr} - ${x.id || 'NO-ID'}]`
+    }));
+    entries = res.entries || [];
+    gifts = res.gifts || {};
+    if (res.winners) lotteryWinners = res.winners;
+    if (res.giftItems) lotteryGiftItems = res.giftItems;
+    if (res.dec31Gifts) dec31ExclusiveGifts = res.dec31Gifts;
+    if (res.payouts) payouts = res.payouts;
+    if (res.audits) audits = res.audits;
+    const st = res.settings || {};
+    if (st.oil_stock_total != null) oilStockTotal = Number(st.oil_stock_total) || 0;
+    if (st.offer_slab_photos) offerSlabPhotos = st.offer_slab_photos;
+    if (st.cash_handovers) cashHandovers = st.cash_handovers;
+    localStorage.setItem('md_cache_retailers', JSON.stringify(retailers));
+    localStorage.setItem('md_cache_entries', JSON.stringify(entries));
+    setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+    if (currentUser) refreshAllUI();
+    return;
+  }
+  if (!currentUser) return; // session expired: login screen already shown
+  // Offline: show the last data this device loaded
+  retailers = JSON.parse(localStorage.getItem('md_cache_retailers') || '[]');
+  entries = JSON.parse(localStorage.getItem('md_cache_entries') || '[]');
+  setSyncStatus('● Offline Cache', 'bg-rose-600');
+  refreshAllUI();
+}
 
 function handleImageUpload(fileInput, targetInputId, previewImgId) {
   const file = fileInput && fileInput.files && fileInput.files[0];
@@ -981,15 +1012,22 @@ function renderDeadlineCountdown() {
   }
 }
 
-function renderLoginGate() {
+async function renderLoginGate() {
   document.getElementById('loginGate').classList.remove('hidden');
   document.getElementById('mainPortal').classList.add('hidden');
+  if (!Object.keys(users).length) {
+    try {
+      const r = await fetch(CF_API + '/api/auth/users', { cache: 'no-store' });
+      const d = await r.json();
+      (d.users || []).forEach(u => { users[u.id] = { label: u.label }; });
+    } catch (_) {}
+  }
   const activeId = document.getElementById('gateUserId').value || 'ADMIN';
   document.getElementById('gateUserId').value = activeId;
   document.getElementById('gateUserGrid').innerHTML = Object.keys(users).map(uid => `
-    <button type="button" onclick="pickGateUser('${uid}')" class="border rounded-lg p-2 text-left text-xs hover:bg-blue-50 ${activeId === uid ? 'border-[#1F3A4D] bg-blue-50 font-bold' : 'border-slate-200'}">
+    <button type="button" onclick="pickGateUser('${jq(uid)}')" class="border rounded-lg p-2 text-left text-xs hover:bg-blue-50 ${activeId === uid ? 'border-[#1F3A4D] bg-blue-50 font-bold' : 'border-slate-200'}">
       <div class="font-extrabold text-[#1F3A4D]">${uid}</div>
-      <div class="text-[10px] text-slate-500">${users[uid].label}</div>
+      <div class="text-[10px] text-slate-500">${users[uid].label || ''}</div>
     </button>
   `).join('');
 }
@@ -1001,31 +1039,52 @@ function pickGateUser(uid) {
   renderLoginGate();
 }
 
-function handleGateLogin(ev) {
+async function handleGateLogin(ev) {
   ev.preventDefault();
   const uid = document.getElementById('gateUserId').value.trim().toUpperCase();
   const pin = document.getElementById('gatePin').value.trim();
-  if (users[uid] && users[uid].pin === pin) {
-    currentUser = uid;
-    localStorage.setItem('md_session_user', currentUser);
-    document.getElementById('loginGate').classList.add('hidden');
-    document.getElementById('mainPortal').classList.remove('hidden');
-    applyUserPermissions();
-    refreshAllUI();
-  } else {
-    alert('ভুল User ID অথবা PIN দিয়েছেন!');
+  const btn = ev.target.querySelector('button[type="submit"]');
+  if (btn) btn.disabled = true;
+  let data = {};
+  try {
+    const r = await fetch(CF_API + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: uid, pin }) });
+    data = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
+  } catch (e) { data = { error: 'নেটওয়ার্ক সমস্যা: ' + e.message }; }
+  if (btn) btn.disabled = false;
+  document.getElementById('gatePin').value = '';
+  if (!data.token) {
+    alert(data.error === 'Wrong User ID or PIN' ? 'ভুল User ID অথবা PIN দিয়েছেন!' : (data.error || 'লগইন হয়নি'));
+    return;
   }
+  sessionInfo = data.user;
+  currentUser = data.user.id;
+  localStorage.setItem('md_session_token', data.token);
+  localStorage.setItem('md_session_info', JSON.stringify(sessionInfo));
+  localStorage.setItem('md_session_user', currentUser);
+  document.getElementById('loginGate').classList.add('hidden');
+  document.getElementById('mainPortal').classList.remove('hidden');
+  applyUserPermissions();
+  loadPortalState();
 }
 
-function logoutToGate() {
+// Forget the login and all business data cached on this device (important on shared phones)
+function clearLocalSession() {
   currentUser = null;
-  localStorage.removeItem('md_session_user');
+  sessionInfo = null;
+  ['md_session_token', 'md_session_info', 'md_session_user', 'md_users'].forEach(k => localStorage.removeItem(k));
+  Object.keys(localStorage).filter(k => k.startsWith('md_cache_')).forEach(k => localStorage.removeItem(k));
+  retailers = []; entries = []; gifts = {}; lotteryWinners = []; payouts = []; audits = [];
+}
+
+async function logoutToGate() {
+  if (getAuthToken()) await cfPost('/api/auth/logout', {});
+  clearLocalSession();
   document.getElementById('gatePin').value = '';
   renderLoginGate();
 }
 
 function closeAnyOpenModal() {
-  const modals = ['lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
+  const modals = ['entryEditModal', 'lotterySpinnerModal', 'srDeliveryModal', 'dec31GiftModal', 'lotteryModal', 'offerPhotoModal', 'retailerModal', 'closingModal', 'pinModal', 'memoModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
@@ -1121,7 +1180,7 @@ function setSyncStatus(text, cls) {
   el.className = `text-xs ${cls} px-2.5 py-1 rounded-full font-semibold`;
 }
 
-function getUserObj() { return users[currentUser] || { role: 'SR', dsr: 'MILON', label: 'SR' }; }
+function getUserObj() { return (sessionInfo && sessionInfo.id === currentUser) ? sessionInfo : { role: 'SR', dsr: '__NONE__', label: 'SR' }; }
 function isAdminUser() { return getUserObj().role === 'ADMIN'; }
 function getScopedRetailers() { const u = getUserObj(); return u.role === 'ADMIN' ? retailers : retailers.filter(r => r.dsr === u.dsr); }
 function getScopedEntries() { const u = getUserObj(); return u.role === 'ADMIN' ? entries : entries.filter(e => e.dsr === u.dsr); }
@@ -1160,7 +1219,11 @@ function applyUserPermissions() {
     lockBanner.innerHTML = '<span>🔒 SR ভিউ-অনলি মোড: Sale Qty, Sale Amount এবং Cash Paid লক করা আছে। শুধুমাত্র Admin (ADMIN, MAMUN, CHANDAN) এন্ট্রি দিতে পারবেন।</span><span class="bg-amber-400 text-[#1F3A4D] px-2 py-0.5 rounded text-[10px]">LOCKED</span>';
     saleFormEl.parentNode.insertBefore(lockBanner, saleFormEl);
   }
-  if (lockBanner) lockBanner.classList.toggle('hidden', admin);
+  if (lockBanner) lockBanner.classList.add('hidden');
+  // SR: show only their own target/dashboard — hide the sale entry form and entry-mode buttons
+  if (saleFormEl) saleFormEl.classList.toggle('hidden', !admin);
+  const modeBtns = document.querySelector('#view-entry button[onclick="setEntryMode(\'sale\')"]');
+  if (modeBtns && modeBtns.parentElement) modeBtns.parentElement.classList.toggle('hidden', !admin);
 
   [inpQtyEl, inpAmtEl, inpCashEl, inpNoteEl].forEach(el => {
     if (!el) return;
@@ -1182,15 +1245,11 @@ function applyUserPermissions() {
 
 function refreshAllUI() {
   if (!currentUser) return;
-  populateRetailerDropdown();
-  refreshAutoInvoice();
-  renderKPIs();
-  renderRecentEntries();
-  renderAdminLottery();
-  renderOfferTable();
-  renderLedger();
-  renderIncentives();
-  renderSRSummary();
+  // Each section renders on its own, so one error can't blank the rest of the page
+  [populateRetailerDropdown, refreshAutoInvoice, renderKPIs, renderSrMyTarget, renderRecentEntries,
+   renderAdminLottery, renderOfferTable, renderLedger, renderIncentives, renderSRSummary].forEach(fn => {
+    try { fn(); } catch (err) { console.error('Render failed:', fn.name, err); }
+  });
 }
 
 // GIFT POOL + AUTO SCHEDULE + DAILY & 31 DEC 4-TIER LOTTERY + SR DELIVERY
@@ -1598,14 +1657,23 @@ function getLotteryLinkUrl(callback) {
   callback(buildUrl(window.location.href));
 }
 
+// Public address of the retailer lottery page (works on the web and when shared from the Android app)
+const PUBLIC_LOTTERY_URL = 'https://mohammadia-lottery-api.sksobuj7171.workers.dev/lottery.html';
+
 function openRetailerLotteryPage() {
-  const lotUrl = window.location.origin + '/lottery.html';
-  const win = window.open(lotUrl, '_blank', 'noopener,noreferrer');
-  if (!win) window.location.href = lotUrl;
+  // Opens in a NEW tab and never replaces the portal page.
+  // (window.open with 'noopener' always returns null, so it can't be used to detect a blocked popup.)
+  const a = document.createElement('a');
+  a.href = PUBLIC_LOTTERY_URL;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 function copyRetailerLotteryLink() {
-  const lotUrl = window.location.origin + '/lottery.html';
+  const lotUrl = PUBLIC_LOTTERY_URL;
   const ta = document.createElement('textarea');
   ta.value = lotUrl;
   ta.setAttribute('readonly', '');
@@ -1662,9 +1730,22 @@ function saveOfferSlabPhotos(ev) {
   if (!isAdminUser()) return;
   ['5', '10', '20', '40'].forEach(k => offerSlabPhotos[k] = (document.getElementById('slabPhoto' + k).value || '').trim());
   localStorage.setItem('md_offer_slab_photos', JSON.stringify(offerSlabPhotos));
+  saveSharedSetting('offer_slab_photos', offerSlabPhotos);
   document.getElementById('offerPhotoModal').classList.add('hidden');
   renderOfferTable();
 }
+
+// Saves a setting on the server so every device sees the same value
+async function saveSharedSetting(key, value) {
+  setSyncStatus('Saving...', 'bg-amber-500');
+  const res = await cfPost('/api/settings/save', { key, value, actor: currentUser });
+  if (!res || res.error) { setSyncStatus('● Save Failed', 'bg-rose-600'); alert('সার্ভারে সেভ হয়নি: ' + ((res && res.error) || 'Network error')); return false; }
+  setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+  return true;
+}
+
+// Escapes text for use inside onclick="fn('...')" (e.g. shop names with an apostrophe)
+function jq(s) { return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 
 function updateOilStock() {
   if (!isAdminUser()) return;
@@ -1672,6 +1753,7 @@ function updateOilStock() {
   if (val === null || isNaN(val)) return;
   oilStockTotal = Math.max(Number(val), 0);
   localStorage.setItem('md_oil_stock_total', String(oilStockTotal));
+  saveSharedSetting('oil_stock_total', oilStockTotal);
   renderOfferTable();
 }
 
@@ -1717,7 +1799,7 @@ function renderOfferTable() {
       <td class="p-2 font-bold text-blue-800">${x.oil > 0 ? `🛢️ ${x.oil}L সয়াবিন তেল` : `আর ${x.remToNext} Pcs বাকি`}</td>
       <td class="p-2 text-center">${x.statusCode}</td>
       <td class="p-2 text-center space-x-1">
-        ${admin && x.oil > 0 ? `<button onclick="toggleGiftDelivery('${x.lookupKey}')" class="bg-[#1F3A4D] text-white px-2 py-0.5 rounded font-bold">${x.g.delivered ? 'Undo' : 'Deliver'}</button>` : '-'}
+        ${admin && x.oil > 0 ? `<button onclick="toggleGiftDelivery('${jq(x.lookupKey)}')" class="bg-[#1F3A4D] text-white px-2 py-0.5 rounded font-bold">${x.g.delivered ? 'Undo' : 'Deliver'}</button>` : '-'}
       </td>
     </tr>
   `).join('');
@@ -1906,7 +1988,9 @@ function renderKPIs() {
   document.getElementById('kpiCashAmt').textContent = `Cash: ৳${totCash.toLocaleString()}`;
   document.getElementById('kpiDueAmt').textContent = `৳${(totSale - totCash).toLocaleString()}`;
   document.getElementById('kpiMaxAge').textContent = `Max Due Age: ${maxAge}d`;
-  document.getElementById('pendingBadge').textContent = pending.length;
+  const pendingQty = eList.filter(e => e.status === 'Pending').reduce((s, e) => s + e.qty, 0);
+  const pendEl = document.getElementById('kpiPendingQty');
+  if (pendEl) pendEl.textContent = `Pending: ${pendingQty} Pcs`;
 
   const allCompanySold = entries.filter(e => e.status === 'Approved').reduce((s, e) => s + e.qty, 0);
   if (currentUser === 'MAMUN' || currentUser === 'CHANDAN') {
@@ -1930,9 +2014,93 @@ function renderRecentEntries() {
       <td class="p-2">${e.date}</td><td class="p-2 font-bold text-blue-800">${e.invoiceNo}</td><td class="p-2 font-bold">${e.dsr}</td><td class="p-2">${e.retailerName}</td>
       <td class="p-2 text-right font-bold">${e.qty}</td><td class="p-2 text-right">৳${e.saleAmount.toLocaleString()}</td><td class="p-2 text-right text-emerald-700 font-bold">৳${e.cashPaid.toLocaleString()}</td>
       <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : (e.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')}">${e.status}</span></td>
-      <td class="p-2 text-center"><button onclick="showMemo('${e.id}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">Memo</button></td>
+      <td class="p-2 text-center space-x-1 whitespace-nowrap">
+        <button onclick="showMemo('${e.id}')" class="bg-slate-200 px-2 py-0.5 rounded font-bold">Memo</button>
+        ${isAdminUser() ? `<button onclick="openEntryEditModal('${e.id}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button><button onclick="deleteEntry('${e.id}')" class="bg-rose-600 text-white px-2 py-0.5 rounded font-bold">Delete</button>` : ''}
+      </td>
     </tr>
   `).join('') || '<tr><td colspan="9" class="p-4 text-center text-slate-400">কোনো এন্ট্রি পাওয়া যায়নি</td></tr>';
+}
+
+function openEntryEditModal(id) {
+  if (!isAdminUser()) return;
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('editEntryId').value = e.id;
+  document.getElementById('editEntryShop').textContent = `${e.retailerName} (${e.dsr})`;
+  document.getElementById('editEntryDate').value = e.date || '';
+  document.getElementById('editEntryInvoice').value = e.invoiceNo || '';
+  document.getElementById('editEntryQty').value = e.qty || 0;
+  document.getElementById('editEntrySale').value = e.saleAmount || 0;
+  document.getElementById('editEntryCash').value = e.cashPaid || 0;
+  document.getElementById('editEntryStatus').value = e.status || 'Approved';
+  document.getElementById('editEntryNote').value = e.note || '';
+  document.getElementById('entryEditModal').classList.remove('hidden');
+}
+
+function closeEntryEditModal() { document.getElementById('entryEditModal').classList.add('hidden'); }
+
+async function handleSaveEntryEdit(ev) {
+  ev.preventDefault();
+  if (!isAdminUser()) return;
+  const id = document.getElementById('editEntryId').value;
+  const idx = entries.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const changes = {
+    date: document.getElementById('editEntryDate').value,
+    invoiceNo: document.getElementById('editEntryInvoice').value.trim(),
+    qty: Number(document.getElementById('editEntryQty').value) || 0,
+    saleAmount: Number(document.getElementById('editEntrySale').value) || 0,
+    cashPaid: Number(document.getElementById('editEntryCash').value) || 0,
+    status: document.getElementById('editEntryStatus').value,
+    note: document.getElementById('editEntryNote').value.trim()
+  };
+  setSyncStatus('Saving...', 'bg-amber-500');
+  const res = await cfPost('/api/entry/update', { entryId: id, ...changes, actor: currentUser });
+  if (!res || res.error) { setSyncStatus('● Save Failed', 'bg-rose-600'); return alert('সেভ হয়নি: ' + ((res && res.error) || 'Network error')); }
+  entries[idx] = { ...entries[idx], ...changes };
+  localStorage.setItem('md_cache_entries', JSON.stringify(entries));
+  setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+  closeEntryEditModal();
+  refreshAllUI();
+}
+
+async function deleteEntry(id) {
+  if (!isAdminUser()) return;
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  if (!confirm(`এই এন্ট্রিটি স্থায়ীভাবে ডিলিট করবেন?\n\n${e.date} • ${e.invoiceNo} • ${e.retailerName}\nQty: ${e.qty} • Sale: ৳${e.saleAmount} • Paid: ৳${e.cashPaid}`)) return;
+  setSyncStatus('Deleting...', 'bg-amber-500');
+  const res = await cfPost('/api/entry/delete', { entryId: id, actor: currentUser });
+  if (!res || res.error) { setSyncStatus('● Delete Failed', 'bg-rose-600'); return alert('ডিলিট হয়নি: ' + ((res && res.error) || 'Network error')); }
+  entries = entries.filter(x => x.id !== id);
+  localStorage.setItem('md_cache_entries', JSON.stringify(entries));
+  setSyncStatus('● Cloudflare D1 Live', 'bg-emerald-600');
+  refreshAllUI();
+}
+
+function renderSrMyTarget() {
+  const box = document.getElementById('srMyTargetBox');
+  if (!box) return;
+  if (isAdminUser()) { box.classList.add('hidden'); return; }
+  const u = getUserObj();
+  const tgt = getScopedRetailers().reduce((s, r) => s + r.target, 0);
+  const app = getScopedEntries().filter(e => e.status === 'Approved');
+  const sold = app.reduce((s, e) => s + e.qty, 0);
+  const bill = app.reduce((s, e) => s + e.saleAmount, 0);
+  const cash = app.reduce((s, e) => s + e.cashPaid, 0);
+  const pct = tgt ? Math.min((sold / tgt) * 100, 100) : 0;
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <div class="flex justify-between items-center">
+      <span class="font-extrabold text-base text-[#1F3A4D]">🎯 আমার টার্গেট — ${u.dsr}</span>
+      <span class="text-xs font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded">${pct.toFixed(1)}% Done</span>
+    </div>
+    <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden"><div class="bg-emerald-600 h-full" style="width:${pct}%"></div></div>
+    <div class="grid grid-cols-3 gap-2 text-xs pt-1">
+      <div>Target: <strong>${tgt} Pcs</strong></div><div>Sold: <strong class="text-emerald-700">${sold} Pcs</strong></div><div>বাকি: <strong>${Math.max(tgt - sold, 0)} Pcs</strong></div>
+      <div>Bill: <strong>৳${bill.toLocaleString()}</strong></div><div>Cash: <strong class="text-emerald-700">৳${cash.toLocaleString()}</strong></div><div>Due: <strong class="text-rose-600">৳${(bill - cash).toLocaleString()}</strong></div>
+    </div>`;
 }
 
 function renderApprovals() {
@@ -1966,6 +2134,7 @@ function receiveSrCash(sr, amt) {
   if (!val || isNaN(val)) return;
   cashHandovers[sr] = (Number(cashHandovers[sr]) || 0) + Number(val);
   localStorage.setItem('md_handovers', JSON.stringify(cashHandovers));
+  saveSharedSetting('cash_handovers', cashHandovers);
   renderApprovals();
 }
 
@@ -2001,9 +2170,9 @@ function renderLedger() {
       <td class="p-2 text-right font-extrabold ${x.due > 0 ? 'text-rose-600' : 'text-slate-500'}">৳${x.due.toLocaleString()}</td>
       <td class="p-2 text-center">${x.due > 0 ? `${x.dueAge} দিন` : '-'}</td>
       <td class="p-2 text-center space-x-1 whitespace-nowrap">
-        ${admin ? `<button onclick="quickCollectDue('${x.lookupKey}', ${x.due})" class="bg-amber-500 text-[#1F3A4D] px-2 py-0.5 rounded font-bold">+ Entry</button>` : ''}
-        <button onclick="sendRetailerWA('${x.lookupKey}')" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">WA</button>
-        ${admin ? `<button onclick="openRetailerModal('${x.lookupKey}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
+        ${admin ? `<button onclick="quickCollectDue('${jq(x.lookupKey)}', ${x.due})" class="bg-amber-500 text-[#1F3A4D] px-2 py-0.5 rounded font-bold">+ Entry</button>` : ''}
+        <button onclick="sendRetailerWA('${jq(x.lookupKey)}')" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold">WA</button>
+        ${admin ? `<button onclick="openRetailerModal('${jq(x.lookupKey)}')" class="bg-blue-700 text-white px-2 py-0.5 rounded font-bold">Edit</button>` : ''}
       </td>
     </tr>
   `).join('');
@@ -2060,9 +2229,13 @@ function handleSaveRetailer(ev) {
     target: Number(document.getElementById('retTarget').value) || 0, owner: document.getElementById('retOwner').value.trim(),
     bkash: document.getElementById('retBkash').value.trim(), photoUrl: document.getElementById('retPhotoUrl').value.trim()
   };
-  item.lookupKey = `${item.name} [${item.dsr} - ${item.id || 'NO-ID'}]`;
+  // When editing, keep the original key so the retailer's existing sales stay linked
+  const existing = item.rowIndex ? retailers.find(x => x.rowIndex === item.rowIndex) : null;
+  item.lookupKey = existing ? existing.lookupKey : `${item.name} [${item.dsr} - ${item.id || 'NO-ID'}]`;
+  if (!existing && retailers.some(x => x.lookupKey === item.lookupKey)) return alert('এই নাম, SR ও কোডের রিটেইলার আগে থেকেই আছে!');
   setSyncStatus('Saving Retailer...', 'bg-amber-500');
-  cfPost('/api/retailer/upsert', { item, actor: currentUser }).then(() => {
+  cfPost('/api/retailer/upsert', { item, actor: currentUser }).then(res => {
+    if (!res || res.error) { setSyncStatus('● Save Failed', 'bg-rose-600'); return alert('সেভ হয়নি: ' + ((res && res.error) || 'Network error')); }
     const idx = retailers.findIndex(x => x.lookupKey === item.lookupKey || (x.rowIndex === item.rowIndex && item.rowIndex));
     if (idx >= 0) retailers[idx] = { ...retailers[idx], ...item };
     else retailers.push({ ...item, sl: retailers.length + 1, rowIndex: 5 + retailers.length });
@@ -2150,9 +2323,13 @@ function handleMonthArchive() {
   if (!isAdminUser()) return;
   const label = prompt('কোন মাসের আর্কাইভ হিসেবে সেভ করবেন?', new Date().toISOString().slice(0, 7).replace('-', '_'));
   if (!label || !confirm(`'${label}' আর্কাইভে পুরানো এন্ট্রি নিয়ে রিসেট করবেন?`)) return;
-  entries = []; localStorage.setItem('md_cache_entries', '[]');
-  if (typeof google !== 'undefined' && google.script && google.script.run) google.script.run.withSuccessHandler(() => loadFromGoogleSheet()).archiveAndResetMonth(label, currentUser);
-  else refreshAllUI();
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    entries = []; localStorage.setItem('md_cache_entries', '[]');
+    google.script.run.withSuccessHandler(() => loadFromGoogleSheet()).archiveAndResetMonth(label, currentUser);
+  } else {
+    // On Cloudflare there is no server-side archive yet: don't pretend to wipe entries (they would come back on refresh)
+    alert('মাসিক আর্কাইভ এই সার্ভারে এখনো চালু নেই। কোনো এন্ট্রি মুছে ফেলা হয়নি।\nরিপোর্ট রাখতে CSV বাটন দিয়ে ডাউনলোড করে নিন।');
+  }
 }
 
 function exportCSVReport() {
@@ -2205,7 +2382,7 @@ function renderSRLeaderboardAndRecovery() {
             <div class="font-bold text-[#1F3A4D] truncate">${st.name} <span class="text-slate-500">(${st.dsr})</span></div>
             <div class="text-[11px] text-blue-800 font-semibold">${st.slab} (${st.oil}L তেল) • বকেয়া: <span class="text-rose-600 font-extrabold">৳${st.due.toLocaleString()}</span></div>
           </div>
-          <button onclick="sendRetailerWA('${st.lookupKey}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold shrink-0">📲 Remind</button>
+          <button onclick="sendRetailerWA('${jq(st.lookupKey)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg font-bold shrink-0">📲 Remind</button>
         </div>
       `).join('')
     : '<div class="text-slate-500 text-center py-4">স্ল্যাব পূর্ণ হয়ে বকেয়া বাকি আছে এমন কোনো দোকান নেই।</div>';
@@ -2305,26 +2482,33 @@ function shareMemoWhatsApp() {
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
-function openPinModal() {
+async function openPinModal() {
   if (!isAdminUser()) return;
-  document.getElementById('pinListContainer').innerHTML = Object.keys(users).map(uid => `
+  const box = document.getElementById('pinListContainer');
+  box.innerHTML = '<div class="text-xs text-slate-500 p-2">Loading...</div>';
+  document.getElementById('pinModal').classList.remove('hidden');
+  const res = await cfGet('/api/users');
+  if (!res || res.error) { box.innerHTML = `<div class="text-xs text-rose-600 p-2">${(res && res.error) || 'Error'}</div>`; return; }
+  box.innerHTML = '<div class="text-[11px] text-slate-500 pb-1">নিরাপত্তার জন্য বর্তমান PIN দেখানো হয় না। নতুন PIN (৪–৮ সংখ্যা) লিখে Save করুন। PIN বদলালে ওই ইউজার সব ডিভাইস থেকে লগআউট হবে।</div>' +
+    res.users.map(u => `
     <div class="flex items-center justify-between border p-2 rounded-lg">
-      <div><strong>${uid}</strong> (${users[uid].label})</div>
+      <div><strong>${u.id}</strong> (${u.label})${u.locked ? ' <span class="text-rose-600 text-[10px] font-bold">LOCKED</span>' : ''}</div>
       <div class="flex items-center gap-1.5">
-        <input type="text" value="${users[uid].pin}" id="pinInput-${uid}" class="w-20 border rounded px-2 py-1 font-bold text-center" />
-        <button onclick="saveUserPin('${uid}')" class="bg-[#1F3A4D] text-white px-2.5 py-1 rounded font-bold">Save</button>
+        <input type="password" inputmode="numeric" autocomplete="new-password" placeholder="নতুন PIN" id="pinInput-${u.id}" class="w-24 border rounded px-2 py-1 font-bold text-center" />
+        <button onclick="saveUserPin('${jq(u.id)}')" class="bg-[#1F3A4D] text-white px-2.5 py-1 rounded font-bold">Save</button>
       </div>
     </div>
   `).join('');
-  document.getElementById('pinModal').classList.remove('hidden');
 }
 
-function saveUserPin(uid) {
-  const newPin = document.getElementById(`pinInput-${uid}`).value.trim();
-  if (!newPin) return;
-  users[uid].pin = newPin;
-  localStorage.setItem('md_users', JSON.stringify(users));
-  alert(`${uid}-এর নতুন PIN সেভ হয়েছে!`);
+async function saveUserPin(uid) {
+  const inp = document.getElementById(`pinInput-${uid}`);
+  const newPin = inp.value.trim();
+  if (!/^\d{4,8}$/.test(newPin)) return alert('PIN অবশ্যই ৪ থেকে ৮ সংখ্যার হতে হবে।');
+  const res = await cfPost('/api/users/pin', { userId: uid, newPin });
+  if (!res || res.error) return alert('PIN সেভ হয়নি: ' + ((res && res.error) || 'Error'));
+  inp.value = '';
+  alert(`${uid}-এর নতুন PIN সেভ হয়েছে!`);
 }
 </script>
 <script>
@@ -2366,35 +2550,6 @@ function saveUserPin(uid) {
       alert('শুধুমাত্র Admin ডেইলি সেল ও ক্যাশ ইনপুট দিতে পারবেন; SR আইডিতে ইনপুট লক করা আছে।');
     }
   }, true);
-})();
-</script>
-<script>
-(function() {
-  function parseTaka(el) {
-    if (!el) return 0;
-    const num = Number((el.textContent || '').replace(/[^0-9.-]/g, ''));
-    return isNaN(num) ? 0 : num;
-  }
-  function updateCashCard() {
-    const saleEl = document.getElementById('kpiSaleAmt');
-    const dueEl = document.getElementById('kpiDueAmt');
-    const cashEl = document.getElementById('kpiCashCollection');
-    const pctEl = document.getElementById('kpiCashPct');
-    if (!saleEl || !dueEl || !cashEl) return;
-    const sale = parseTaka(saleEl);
-    const due = parseTaka(dueEl);
-    const cash = sale - due;
-    const pct = sale > 0 ? ((cash / sale) * 100).toFixed(1) : '0.0';
-    cashEl.textContent = '৳' + cash.toLocaleString('en-US');
-    if (pctEl) pctEl.textContent = 'Sale - Due (' + pct + '%)';
-  }
-  window.addEventListener('DOMContentLoaded', function() {
-    updateCashCard();
-    ['kpiSaleAmt', 'kpiDueAmt'].forEach(function(id) {
-      const el = document.getElementById(id);
-      if (el) new MutationObserver(updateCashCard).observe(el, { childList: true, characterData: true, subtree: true });
-    });
-  });
 })();
 </script>
 </body>

@@ -95,6 +95,13 @@ CREATE TABLE audit_log (
   details TEXT
 );
 
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT,
+  updated_by TEXT,
+  updated_at TEXT
+);
+
 CREATE TABLE srs (
   code TEXT PRIMARY KEY,
   name TEXT NOT NULL,
