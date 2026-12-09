@@ -105,6 +105,11 @@
         <div id="kpiDueAmt" class="text-xl font-extrabold text-rose-600 mt-1">৳0</div>
         <div id="kpiMaxAge" class="text-[11px] text-rose-500 font-semibold mt-0.5">Max Age: 0d</div>
       </div>
+      <div class="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-sm">
+        <div class="text-xs text-slate-500 font-semibold">Total Cash Collection (৳)</div>
+        <div id="kpiCashCollection" class="text-xl font-extrabold text-emerald-700 mt-1">৳0</div>
+        <div id="kpiCashPct" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Sale - Due (0.0%)</div>
+      </div>
       <div class="bg-gradient-to-br from-[#1F3A4D] to-[#2C526B] text-white p-3.5 rounded-xl shadow-sm">
         <div id="kpiIncLabel" class="text-xs text-amber-300 font-semibold">Incentive</div>
         <div id="kpiIncAmt" class="text-xl font-extrabold mt-1">৳0</div>
@@ -2361,6 +2366,35 @@ function saveUserPin(uid) {
       alert('শুধুমাত্র Admin ডেইলি সেল ও ক্যাশ ইনপুট দিতে পারবেন; SR আইডিতে ইনপুট লক করা আছে।');
     }
   }, true);
+})();
+</script>
+<script>
+(function() {
+  function parseTaka(el) {
+    if (!el) return 0;
+    const num = Number((el.textContent || '').replace(/[^0-9.-]/g, ''));
+    return isNaN(num) ? 0 : num;
+  }
+  function updateCashCard() {
+    const saleEl = document.getElementById('kpiSaleAmt');
+    const dueEl = document.getElementById('kpiDueAmt');
+    const cashEl = document.getElementById('kpiCashCollection');
+    const pctEl = document.getElementById('kpiCashPct');
+    if (!saleEl || !dueEl || !cashEl) return;
+    const sale = parseTaka(saleEl);
+    const due = parseTaka(dueEl);
+    const cash = sale - due;
+    const pct = sale > 0 ? ((cash / sale) * 100).toFixed(1) : '0.0';
+    cashEl.textContent = '৳' + cash.toLocaleString('en-US');
+    if (pctEl) pctEl.textContent = 'Sale - Due (' + pct + '%)';
+  }
+  window.addEventListener('DOMContentLoaded', function() {
+    updateCashCard();
+    ['kpiSaleAmt', 'kpiDueAmt'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) new MutationObserver(updateCashCard).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+  });
 })();
 </script>
 </body>
